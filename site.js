@@ -420,6 +420,213 @@ async function startCad() {
   });
 }
 
+/* ---------- mars trash ejector demo ---------- */
+// a simplified model drawn from our poster: ejection chamber, loading chamber, inner and outer hatch, plunger
+let ejStarted = false;
+async function startEjector() {
+  const host = document.getElementById('eject3d');
+  if (!host || ejStarted) return;
+  ejStarted = true;
+  let THREE, RoomEnvironment, renderer, OrbitControls, RoundedBoxGeometry;
+  try {
+    ({ THREE, RoomEnvironment } = await three());
+    ({ OrbitControls } = await import(ROOT + 'assets/vendor/OrbitControls.js'));
+    ({ RoundedBoxGeometry } = await import(ROOT + 'assets/vendor/RoundedBoxGeometry.js'));
+    renderer = makeRenderer(THREE, host);
+  } catch (e) { console.error('3d failed', e && e.message); setView('flat', false); return; }
+  const scene = new THREE.Scene();
+  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.6;
+  const camera = new THREE.PerspectiveCamera(30, 2, 0.1, 200);
+  camera.position.set(-2.5, 7.5, 13.5);
+  const sun = new THREE.DirectionalLight(0xffffff, 2);
+  sun.position.set(-6, 14, 8);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  Object.assign(sun.shadow.camera, { left: -14, right: 14, top: 10, bottom: -10 });
+  scene.add(sun, new THREE.AmbientLight(0xffffff, 0.35));
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.ShadowMaterial({ opacity: 0.15 }));
+  ground.rotation.x = -Math.PI / 2;
+  ground.receiveShadow = true;
+  scene.add(ground);
+
+  const red = new THREE.MeshStandardMaterial({ color: 0xd9473a, roughness: 0.6 });
+  const glass = new THREE.MeshStandardMaterial({ color: 0xd9473a, roughness: 0.5, transparent: true, opacity: 0.28, depthWrite: false });
+  const edge = new THREE.LineBasicMaterial({ color: 0x7a1f16 });
+  const outline = (m) => { m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry, 30), edge)); return m; };
+  const rig = new THREE.Group();
+  rig.position.x = 1.5;
+  scene.add(rig);
+
+  // ejection chamber, solid, with the electronics on top
+  const ej = outline(new THREE.Mesh(new RoundedBoxGeometry(6, 3.6, 3.4, 3, 0.15), red));
+  ej.position.set(3, 1.8, 0);
+  ej.castShadow = true;
+  rig.add(ej);
+  const panel = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.12, 1.6), new THREE.MeshStandardMaterial({ color: 0x2f6b46, roughness: 0.7 }));
+  panel.position.set(3.4, 3.66, -0.4);
+  rig.add(panel);
+  const oc = document.createElement('canvas');
+  oc.width = 256; oc.height = 96;
+  const o = oc.getContext('2d');
+  const oledTex = new THREE.CanvasTexture(oc);
+  const oled = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.52), new THREE.MeshBasicMaterial({ map: oledTex, toneMapped: false }));
+  oled.rotation.x = -Math.PI / 2;
+  oled.position.set(2.3, 3.73, -0.4);
+  rig.add(oled);
+  function oledSay(text) {
+    o.fillStyle = '#050a14'; o.fillRect(0, 0, 256, 96);
+    o.fillStyle = '#8fd3ff'; o.font = '600 30px "DM Sans", monospace'; o.textAlign = 'center';
+    o.fillText(text, 128, 60);
+    oledTex.needsUpdate = true;
+  }
+  const leds = [];
+  for (let i = 0; i < 6; i++) {
+    const l = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 8), new THREE.MeshBasicMaterial({ color: 0x3ad16b, toneMapped: false }));
+    l.position.set(0.8 + i * 0.85, 3.62, 1.72);
+    rig.add(l);
+    leds.push(l);
+  }
+  const setLeds = (hex) => leds.forEach((l) => l.material.color.setHex(hex));
+
+  // loading chamber, see-through so the plunger shows
+  const load = outline(new THREE.Mesh(new RoundedBoxGeometry(4.6, 2.8, 3.0, 3, 0.12), glass));
+  load.position.set(-2.3, 1.4, 0);
+  load.renderOrder = 2;
+  rig.add(load);
+
+  // inner hatch: the lid crew open to put trash in, hinged at the back edge
+  const lidPivot = new THREE.Group();
+  lidPivot.position.set(-2.3, 2.85, -1.5);
+  rig.add(lidPivot);
+  const lid = outline(new THREE.Mesh(new RoundedBoxGeometry(3.6, 0.22, 2.8, 2, 0.06), red));
+  lid.position.set(0, 0, 1.4);
+  lid.castShadow = true;
+  lidPivot.add(lid);
+  const hinge = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.06, 0.5), new THREE.MeshStandardMaterial({ color: 0xcfcfcf, metalness: 1, roughness: 0.25 }));
+  hinge.position.set(0, 0.14, 0.3);
+  lidPivot.add(hinge);
+
+  // outer hatch: round door on the far end, swung open by a servo
+  const doorPivot = new THREE.Group();
+  doorPivot.position.set(-4.75, 1.4, -1.25);
+  rig.add(doorPivot);
+  const door = outline(new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.15, 0.4, 40), red));
+  door.rotation.z = Math.PI / 2;
+  door.position.set(0, 0, 1.25);
+  door.castShadow = true;
+  doorPivot.add(door);
+
+  // plunger on its rack
+  const plunger = new THREE.Group();
+  rig.add(plunger);
+  const head = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 0.16, 32), new THREE.MeshStandardMaterial({ color: 0x3b62d6, metalness: 0.3, roughness: 0.4 }));
+  head.rotation.z = Math.PI / 2;
+  plunger.add(head);
+  const rack = new THREE.Mesh(new THREE.BoxGeometry(5, 0.22, 0.3), new THREE.MeshStandardMaterial({ color: 0x9aa0aa, metalness: 0.9, roughness: 0.3 }));
+  rack.position.x = 2.5;
+  plunger.add(rack);
+  const PL_HOME = 0.2, PL_OUT = -4.2;
+  plunger.position.set(PL_HOME, 1.4, 0);
+
+  // the trash
+  const trash = outline(new THREE.Mesh(new RoundedBoxGeometry(1.1, 1.1, 1.1, 2, 0.12), new THREE.MeshStandardMaterial({ color: 0xf1c24b, roughness: 0.7 })));
+  trash.castShadow = true;
+  rig.add(trash);
+  const TRASH_IN = new THREE.Vector3(-1.4, 0.6, 0), TRASH_UP = new THREE.Vector3(-1.4, 4.4, 0);
+
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.target.set(0.8, 1.6, 0);
+  Object.assign(controls, { enableDamping: true, enablePan: false, enableZoom: false, maxPolarAngle: 1.45 });
+  function resize() {
+    const w = host.clientWidth, h = host.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.fov = camera.aspect < 1.5 ? 40 : 30;
+    camera.updateProjectionMatrix();
+  }
+  new ResizeObserver(resize).observe(host);
+  resize();
+
+  // the cycle, as timed steps
+  const stepEl = document.getElementById('ejStep');
+  const runBtn = document.getElementById('ejRun');
+  const abortBtn = document.getElementById('ejAbort');
+  const STEPS = [
+    { t: 1.2, say: '1. Crew opens the inner hatch and loads the trash.', oled: 'LOAD' },
+    { t: 1.2, say: '2. Inner hatch closes. The limit switch confirms it’s sealed.', oled: 'SEALED' },
+    { t: 1.0, say: '3. The servo opens the outer hatch.', oled: 'OPENING' },
+    { t: 1.1, say: '4. The plunger drives the trash out, 125:1 through the slip gear.', oled: 'EJECT' },
+    { t: 1.2, say: '5. Plunger returns, outer hatch closes. Ready for the next bag.', oled: 'READY' },
+  ];
+  let state = 'idle', step = -1, stepT = 0, flying = null;
+  const ease = (x) => x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+  const pose = { lid: 0, door: 0, pl: PL_HOME };
+  oledSay('READY');
+  trash.position.copy(TRASH_UP);
+  trash.visible = false;
+  function say(text) { stepEl.textContent = text; }
+  runBtn.addEventListener('click', () => {
+    state = 'run'; step = 0; stepT = 0; flying = null;
+    pose.lid = 0; pose.door = 0; pose.pl = PL_HOME;
+    trash.visible = true; trash.position.copy(TRASH_UP); trash.rotation.set(0, 0, 0);
+    setLeds(0xf1c24b);
+    say(STEPS[0].say); oledSay(STEPS[0].oled);
+    runBtn.disabled = true; abortBtn.disabled = true;
+    controls.autoRotate = false;
+  });
+  abortBtn.addEventListener('click', () => {
+    if (state !== 'run') return;
+    state = 'abort';
+    setLeds(0xe0302a);
+    oledSay('ABORT');
+    say('Abort. The inner hatch opened mid-cycle, so every motor stopped. It needs a manual reset.');
+    abortBtn.disabled = true;
+    runBtn.disabled = false;
+    runBtn.textContent = 'Reset and run again';
+  });
+
+  const vis = whenVisible(host);
+  const clock = new THREE.Clock();
+  renderer.setAnimationLoop(() => {
+    const dt = Math.min(clock.getDelta(), 0.05);
+    if (!vis.on || document.hidden || html.dataset.view !== '3d') return;
+    if (state === 'run') {
+      stepT += dt / (calm() ? 0.25 : 1);
+      const k = Math.min(stepT / STEPS[step].t, 1), e = ease(k);
+      if (step === 0) { pose.lid = k < 0.35 ? ease(k / 0.35) : 1; if (k > 0.35) trash.position.lerpVectors(TRASH_UP, TRASH_IN, ease((k - 0.35) / 0.65)); }
+      if (step === 1) { pose.lid = 1 - e; if (k > 0.9) setLeds(0x3ad16b); }
+      if (step === 2) pose.door = e;
+      if (step === 3) {
+        pose.pl = PL_HOME + (PL_OUT - PL_HOME) * e;
+        const front = pose.pl - 0.65;
+        if (!flying && trash.position.x > front) trash.position.x = front;
+        if (!flying && trash.position.x < -4.55) flying = { v: new THREE.Vector3(-2.8, 2.4, 0) };
+      }
+      if (step === 4) { pose.pl = PL_OUT + (PL_HOME - PL_OUT) * e; pose.door = 1 - e; }
+      if (k >= 1) {
+        step++; stepT = 0;
+        if (step >= STEPS.length) { state = 'idle'; runBtn.disabled = false; runBtn.textContent = 'Run it again'; abortBtn.disabled = true; setLeds(0x3ad16b); say('Done. The bag is outside and the airlock is sealed again.'); }
+        else { say(STEPS[step].say); oledSay(STEPS[step].oled); abortBtn.disabled = step < 2; }
+      }
+    }
+    if (flying) {
+      flying.v.y -= 9.8 * dt * 0.6;
+      trash.position.addScaledVector(flying.v, dt);
+      trash.rotation.z += dt * 3;
+      if (trash.position.y < 0.55) { trash.position.y = 0.55; flying.v.set(flying.v.x * 0.5, 0, 0); if (Math.abs(flying.v.x) < 0.2) flying = null; }
+    }
+    lidPivot.rotation.x = -pose.lid * 1.7;
+    doorPivot.rotation.y = pose.door * 1.6;
+    if (state === 'abort' && pose.lid < 0.45) pose.lid = Math.min(0.45, pose.lid + dt * 1.5);
+    plunger.position.x = pose.pl;
+    controls.update();
+    renderer.render(scene, camera);
+  });
+}
+
 if (page === 'home') starters.push(startRecord);
+if (document.getElementById('eject3d')) starters.push(startEjector);
 if (document.getElementById('cad3d')) starters.push(startCad);
 setView(html.dataset.view || '3d', false);

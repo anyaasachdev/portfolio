@@ -48,6 +48,15 @@
     <p class="lede">An airlock that gets trash out of a crewed spacecraft without the cabin air going with it. NASA kept our prototype after the Final Design Review.</p>
     <dl class="facts"><div><dt>Role</dt><dd>Team lead, lead programmer, electrical lead</dd></div><div><dt>Team</dt><dd>4 students</dd></div><div><dt>Built with</dt><dd>Arduino, C++, stepper drive, sensors</dd></div><div><dt>Result</dt><dd>Final Design Review in Houston, prototype kept by NASA</dd></div></dl>
   </header>
+  <figure class="ejector">
+    <div class="ej-3d" id="eject3d" aria-hidden="true"></div>
+    <div class="ej-ui">
+      <button type="button" class="btn small" id="ejRun">Run a cycle</button>
+      <button type="button" class="ghost" id="ejAbort" disabled>Open the inner hatch mid-cycle</button>
+      <p class="ej-step" id="ejStep" aria-live="polite">Press run to watch one ejection cycle.</p>
+    </div>
+    <figcaption>A simplified model I built for this page from our poster, not the team’s CAD. The shell is see-through so you can watch the plunger.</figcaption>
+  </figure>
   <figure class="photo-block sage"><img src="../assets/img/fdr-riso.webp" alt="My NASA HUNCH team with a NASA astronaut in front of a rocket in Houston" width="1100" height="825"><figcaption>Final Design Review, Houston, April 2026.</figcaption></figure>
   <div class="case-body"><section class="case-sec"><h2>What I did</h2><p>I owned the whole electrical system. I designed the wiring, soldered every connection, integrated the sensors, calibrated the gyroscope, and wrote all of the control code.</p></section><section class="case-sec"><h2>How it works</h2><p>A stepper-driven rack and pinion with a slip gear, at 125:1, pushes the waste out. An Arduino runs the motors, a small OLED and six status LEDs, so the operator always knows the state of the hatch.</p></section><section class="case-sec"><h2>The safety interlock</h2><p>A limit switch on the inner hatch is polled every 10 ms. Ejection stays blocked unless the hatch is sealed, and if it opens mid-cycle every motor stops and the cycle aborts until someone resets it by hand.</p></section><section class="case-sec"><h2>Results</h2><ul class="plain-list"><li><b>8 trials</b>, averaging 0.33 m of travel at 0.91 m/s.</li><li><b>2 formal NASA reviews</b> and 5 rounds of mentor feedback.</li><li><b>NASA kept the prototype</b> and may use the design in future work.</li></ul><p class="doc-links"><a href="../assets/waste-of-space-poster.pdf">Project poster (PDF)</a><a href="../assets/waste-of-space-brochure.pdf">Brochure (PDF)</a><a href="https://hhhwasteofspace.weebly.com/">Team site</a></p></section><section class="case-sec"><h2>Poster</h2><figure class="poster"><img src="../assets/img/mars-poster.webp" alt="Waste of Space engineering poster showing the prototype, the ejection mechanism, safety interlocks and test data" width="1400" height="1050" loading="lazy"></figure></section></div>
   <nav class="next" aria-label="Next project"><span>next track</span><a href="../work/signalscope.html">SignalScope →</a></nav>

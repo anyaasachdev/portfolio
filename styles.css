@@ -311,3 +311,17 @@ html[data-view="a11y"] *, html[data-view="a11y"] *::before, html[data-view="a11y
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 .pic.cut img { object-fit: contain; padding: 12%; mix-blend-mode: normal; }
+
+/* ejector demo */
+.ejector { margin: 0 0 40px; }
+.ej-3d { position: relative; width: 100%; aspect-ratio: 16 / 8; background: var(--sage); cursor: grab; touch-action: pan-y; overflow: hidden; }
+.ej-3d canvas { display: block; width: 100% !important; height: 100% !important; }
+.ej-ui { display: flex; align-items: center; gap: 12px 16px; flex-wrap: wrap; padding: 14px 0 0; }
+.ej-ui .btn { border: 0; cursor: pointer; }
+.ej-ui .ghost { border: 1.5px solid var(--text); background: transparent; border-radius: 999px; padding: 9px 16px; font-weight: 500; }
+.ej-ui .ghost:disabled { opacity: .45; cursor: not-allowed; }
+.btn.small { padding: 10px 18px; font-size: 15px; }
+.ej-step { margin: 0; font: 700 24px/1.15 var(--hand); color: var(--ink); flex: 1 1 260px; }
+html:not([data-view="3d"]) .ejector { display: none; }
+.ej-ui .btn:disabled { opacity: .5; cursor: progress; }
+@media (max-width: 600px) { .ej-3d { aspect-ratio: 5 / 4; } .ej-step { font-size: 21px; } }
