@@ -1,13 +1,13 @@
 # anyaasachdev.com
 
-My portfolio, drawn as a blueprint on a night sky.
+My portfolio: cream paper, cobalt ink, grainy photos and a few stars.
 
-The top of the page is a 3D model of the pocket chord synth I'm designing, built from the same case dimensions as its CAD files. Each key opens a section of the site, the colored buttons play chords, and George, the monkey who lives on its screen, can give you a tour. There's also a chat in the corner that answers the basics, a photo album, and an accessible view.
+The home page is a record you can spin, and its tracklist takes you to each project. Every project has its own page, and the synth's page has its real CAD model in 3D. There's also a chat in the corner that answers the basics, a photo album, and an accessible view.
 
 ## Views
 
-- **3D**: the synth in three.js
-- **Flat**: a top-down drawing of the synth, no WebGL
+- **3D**: the record and the CAD models in three.js
+- **Flat**: no WebGL, a drawn record and still renders
 - **Accessible**: one column, larger plain type, high contrast, no motion or sound
 
 The site remembers which view you picked.
@@ -24,7 +24,8 @@ then open http://localhost:8000. Opening `index.html` straight from disk won't l
 
 ## Files
 
-- `index.html`: all of the content
-- `styles.css`: the blueprint look and the three views
-- `script.js`: the synth, George's tour, the chat and the photo viewer
+- `index.html`, `work.html`, `about.html`, `work/*.html`: the pages
+- `styles.css`: the look and the three views
+- `site.js`: the record, the CAD viewer, the chat and the photo viewer
+- `assets/models/synth`: the synth's case parts, placed as assembled
 - `assets/img`: photos, compressed to WebP
