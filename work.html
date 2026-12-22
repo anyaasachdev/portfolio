@@ -5,18 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Work | Anyaa Sachdev</title>
 <meta name="description" content="Engineering projects by Anyaa Sachdev: a pocket chord synth, a NASA HUNCH Mars trash ejector, and SignalScope.">
-<meta name="theme-color" content="#f2eadb">
+<meta name="theme-color" content="#f1ebdf">
 <meta property="og:title" content="Work | Anyaa Sachdev">
 <meta property="og:description" content="Engineering projects by Anyaa Sachdev: a pocket chord synth, a NASA HUNCH Mars trash ejector, and SignalScope.">
 <link rel="icon" href="assets/star.svg" type="image/svg+xml">
 <link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <script>(function(){var s=null;try{s=localStorage.getItem('view')}catch(e){}var calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;document.documentElement.dataset.view=s||(calm?'flat':'3d')})();</script>
 </head>
-<body data-page="work">
+<body data-page="work" class="work">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
     <filter id="wobble"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter>
@@ -41,12 +41,12 @@
 <main id="main">
 
 <section class="page-head">
-  <p class="eyebrow-hand">things i’ve made</p>
+  <p class="kicker">things i’ve made</p>
   <h1>Work</h1>
   <p class="lede">Three projects, each with its own page. The engineering is mine unless a page says otherwise.</p>
 </section>
 <div class="sleeves big">
-  <a class="sleeve pink" href="work/synth.html"><span class="art"><img src="assets/img/synth-cutout.webp" alt="" loading="lazy" width="1200" height="700"></span><span class="meta"><small>2026, in progress</small><b>Pocket chord synth</b><i>An ESP32 chord instrument with a screen, a key matrix and four knobs, designed from requirements to printed case.</i><span class="tags">ESP32 · I²S audio · CAD · Python</span></span></a>
+  <a class="sleeve pink" href="work/synth.html"><span class="art"><img class="cut" src="assets/img/synth-cutout.webp" alt="" loading="lazy" width="1200" height="700"></span><span class="meta"><small>2026, in progress</small><b>Pocket chord synth</b><i>An ESP32 chord instrument with a screen, a key matrix and four knobs, designed from requirements to printed case.</i><span class="tags">ESP32 · I²S audio · CAD · Python</span></span></a>
   <a class="sleeve sage" href="work/mars-trash-ejector.html"><span class="art"><img src="assets/img/fdr-riso.webp" alt="" loading="lazy" width="1100" height="825"></span><span class="meta"><small>2024 to 2026, NASA HUNCH</small><b>Mars trash ejector</b><i>An airlock that ejects waste from a crewed spacecraft. I led the team and owned all of the electrical work.</i><span class="tags">Arduino · sensors · safety interlocks</span></span></a>
   <a class="sleeve mustard" href="work/signalscope.html"><span class="art radio"><svg viewBox="0 0 200 150" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" filter="url(#wobble)"><path d="M100 120 L100 52"/><path d="M80 130 L100 52 L120 130"/><path d="M84 112 L116 112"/><path d="M70 40 C 82 26, 118 26, 130 40"/><path d="M56 28 C 76 4, 124 4, 144 28"/><path d="M42 16 C 70 -14, 130 -14, 158 16"/></g><circle cx="100" cy="50" r="5" fill="currentColor"/></svg></span><span class="meta"><small>2026, software</small><b>SignalScope</b><i>A live map of Parks on the Air activations, with band and solar conditions beside it.</i><span class="tags">JavaScript · live data · maps</span></span></a>
 </div>
@@ -73,23 +73,23 @@
       <button type="button" data-view="flat" aria-pressed="false">Flat</button>
       <button type="button" data-view="a11y" aria-pressed="false">Accessible</button>
     </div>
-    <p class="fine">Drawn and coded by Anyaa Sachdev, KE2JDL.</p>
+    <p class="fine">Issue no. 3. Set in Archivo and Newsreader, printed on pretend newsprint in Troy, New York. Anyaa Sachdev, KE2JDL.</p>
   </div>
 </footer>
 
-<button type="button" class="chat-open" id="chatOpen" aria-expanded="false" aria-controls="chat"><span>ask me something</span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+<button type="button" class="chat-open" id="chatOpen" aria-expanded="false" aria-controls="chat"><img src="assets/img/portrait-riso.webp" alt="" width="30" height="30"><span>Ask me about my work</span></button>
 <section class="chat" id="chat" role="dialog" aria-labelledby="chatTitle" hidden>
   <header>
     <img src="assets/img/portrait-riso.webp" alt="" width="44" height="53">
-    <div><h2 id="chatTitle">Anyaa</h2><p>quick answers, written by me</p></div>
+    <div><h2 id="chatTitle">Ask Anyaa</h2><p>Quick answers about my work</p></div>
     <button type="button" class="chat-close" id="chatClose" aria-label="Close chat">×</button>
   </header>
   <div class="chat-log" id="chatLog" aria-live="polite"></div>
-  <div class="chat-topics" id="chatTopics" aria-label="Topics"></div>
+  <div class="chat-topics" id="chatTopics" aria-label="Suggested questions"></div>
   <form class="chat-form" id="chatForm">
     <label for="chatInput" class="sr-only">Ask a question</label>
-    <input id="chatInput" autocomplete="off" placeholder="ask about NASA, debate, the synth">
-    <button type="submit" aria-label="Send">↑</button>
+    <input id="chatInput" autocomplete="off" placeholder="Type a question">
+    <button type="submit">Ask</button>
   </form>
 </section>
 <script>window.ROOT = './';</script>

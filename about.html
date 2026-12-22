@@ -5,18 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>About | Anyaa Sachdev</title>
 <meta name="description" content="About Anyaa Sachdev: ECSE at RPI, Composing Editor of The Polytechnic, state champion debater, ham radio operator.">
-<meta name="theme-color" content="#f2eadb">
+<meta name="theme-color" content="#f1ebdf">
 <meta property="og:title" content="About | Anyaa Sachdev">
 <meta property="og:description" content="About Anyaa Sachdev: ECSE at RPI, Composing Editor of The Polytechnic, state champion debater, ham radio operator.">
 <link rel="icon" href="assets/star.svg" type="image/svg+xml">
 <link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <script>(function(){var s=null;try{s=localStorage.getItem('view')}catch(e){}var calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;document.documentElement.dataset.view=s||(calm?'flat':'3d')})();</script>
 </head>
-<body data-page="about">
+<body data-page="about" class="about">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
     <filter id="wobble"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter>
@@ -43,7 +43,7 @@
 <section class="about-hero">
   <figure class="portrait pink"><img src="assets/img/portrait-riso.webp" alt="Anyaa Sachdev" width="750" height="900"><svg class="ink-star big" aria-hidden="true"><use href="#star"/></svg></figure>
   <div>
-    <p class="eyebrow-hand">B1, about me</p>
+    <p class="kicker">B1, about me</p>
     <h1>I’m an engineer who also writes, lays out pages and argues for a living.</h1>
     <p class="lede">I’m a freshman in Electrical, Computer and Systems Engineering at RPI, a dual major in Electrical Engineering and Computer and Systems Engineering, with minors in Strategic Communication and Quantum Computing. I finished my first semester with a 4.0.</p>
     <p>What ties it together: I like building things that make people feel something, and then explaining clearly why they matter. Debate taught me the second half.</p>
@@ -93,8 +93,8 @@
       <li>Regional Engineering Inspiration Award, FRC 3624, 2026</li>
       <li>AP Scholar with Distinction, 11 APs</li>
     </ul>
-    <h2 class="mt">Toolbox</h2>
-    <p class="tools">Python, C++, JavaScript, SQL, MATLAB · Arduino, ESP32, Raspberry Pi, soldering · LTspice, Onshape, Siemens NX · InDesign, After Effects, Figma · English, Hindi, some Mandarin</p>
+    <h2 class="mt">Skills</h2>
+    <p>Python, C++, JavaScript, SQL, MATLAB, Arduino, ESP32, soldering, OpenSCAD, Onshape, Siemens NX, InDesign. <a href="index.html#skills">See where I used each one</a>.</p>
   </div>
 </section>
 
@@ -118,23 +118,23 @@
       <button type="button" data-view="flat" aria-pressed="false">Flat</button>
       <button type="button" data-view="a11y" aria-pressed="false">Accessible</button>
     </div>
-    <p class="fine">Drawn and coded by Anyaa Sachdev, KE2JDL.</p>
+    <p class="fine">Issue no. 3. Set in Archivo and Newsreader, printed on pretend newsprint in Troy, New York. Anyaa Sachdev, KE2JDL.</p>
   </div>
 </footer>
 
-<button type="button" class="chat-open" id="chatOpen" aria-expanded="false" aria-controls="chat"><span>ask me something</span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+<button type="button" class="chat-open" id="chatOpen" aria-expanded="false" aria-controls="chat"><img src="assets/img/portrait-riso.webp" alt="" width="30" height="30"><span>Ask me about my work</span></button>
 <section class="chat" id="chat" role="dialog" aria-labelledby="chatTitle" hidden>
   <header>
     <img src="assets/img/portrait-riso.webp" alt="" width="44" height="53">
-    <div><h2 id="chatTitle">Anyaa</h2><p>quick answers, written by me</p></div>
+    <div><h2 id="chatTitle">Ask Anyaa</h2><p>Quick answers about my work</p></div>
     <button type="button" class="chat-close" id="chatClose" aria-label="Close chat">×</button>
   </header>
   <div class="chat-log" id="chatLog" aria-live="polite"></div>
-  <div class="chat-topics" id="chatTopics" aria-label="Topics"></div>
+  <div class="chat-topics" id="chatTopics" aria-label="Suggested questions"></div>
   <form class="chat-form" id="chatForm">
     <label for="chatInput" class="sr-only">Ask a question</label>
-    <input id="chatInput" autocomplete="off" placeholder="ask about NASA, debate, the synth">
-    <button type="submit" aria-label="Send">↑</button>
+    <input id="chatInput" autocomplete="off" placeholder="Type a question">
+    <button type="submit">Ask</button>
   </form>
 </section>
 <script>window.ROOT = './';</script>

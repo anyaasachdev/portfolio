@@ -22,25 +22,40 @@ const chatLog = document.getElementById('chatLog');
 const chatInput = document.getElementById('chatInput');
 const chatOpen = document.getElementById('chatOpen');
 const A = {
-  nasa: ['Tell me about NASA', `i led a four-person NASA HUNCH team and owned all the electrical work on our mars trash ejector: wiring, soldering, sensors and every line of control code. NASA kept the prototype after our final design review in houston. <a href="${ROOT}work/mars-trash-ejector.html">the full story</a>`],
+  nasa: ['What did you do for NASA?', `i led a four-person NASA HUNCH team and owned all the electrical work on our mars trash ejector: wiring, soldering, sensors and every line of control code. NASA kept the prototype after our final design review in houston. <a href="${ROOT}work/mars-trash-ejector.html">the full story</a>`],
   synth: ['What’s the synth?', `a pocket chord synth i’m designing from scratch. hold a chord type, press one note, and the whole chord plays. <a href="${ROOT}work/synth.html">you can spin the CAD here</a>`],
   signalscope: ['What’s SignalScope?', `a live map of parks on the air activations with band and solar conditions beside it. i’m a ham (KE2JDL), so i built the thing i wanted. <a href="${ROOT}work/signalscope.html">more here</a>`],
   study: ['What do you study?', 'electrical, computer and systems engineering at RPI, class of 2030. it’s a dual major, electrical engineering plus computer and systems engineering, with minors in strategic communication and quantum computing. i finished my first semester with a 4.0.'],
-  poly: ['The Poly?', 'i’m the composing editor at The Polytechnic, RPI’s student paper, so i lay out the pages. 8 tabloids so far. i also write a column called <i>Burden of Proof</i>.'],
-  debate: ['Debate?', 'i won the NY state title in varsity LD in 2025, and in december i won the novice NFA-LD division at the hampden-sydney invitational, my first college tournament.'],
-  odyssey: ['OdysseyRe?', 'i was an AI engineering intern in summer 2025. i evaluated internal AI prototypes with SQL and Python, pseudocoded two internal tools, and taught 100+ engineers how transformers work.'],
-  robotics: ['Robotics?', 'i captained FRC team 3624 (60+ people), raised $10,000 in grants and sponsorship, and founded women in STEMinar, which grew past 100 attendees.'],
-  internship: ['Internships?', 'yes! i’m looking for a summer 2027 engineering internship in hardware, embedded or software. email me at <a href="mailto:sachda2@rpi.edu">sachda2@rpi.edu</a>.'],
-  fun: ['Fun facts', 'matcha, the color blue, page layout, records, and stars. mostly stars.'],
+  poly: ['What do you do at the Poly?', 'i’m the composing editor at The Polytechnic, RPI’s student paper, so i lay out the pages. 8 tabloids so far. i also write a column called <i>Burden of Proof</i>.'],
+  debate: ['How did you do in debate?', 'i won the NY state title in varsity LD in 2025, and in december i won the novice NFA-LD division at the hampden-sydney invitational, my first college tournament.'],
+  odyssey: ['What did you do at OdysseyRe?', 'i was an AI engineering intern in summer 2025. i evaluated internal AI prototypes with SQL and Python, pseudocoded two internal tools, and taught 100+ engineers how transformers work.'],
+  robotics: ['Have you led a team?', 'i captained FRC team 3624 (60+ people), raised $10,000 in grants and sponsorship, and founded women in STEMinar, which grew past 100 attendees.'],
+  internship: ['Are you looking for an internship?', 'yes! i’m looking for a summer 2027 engineering internship in hardware, embedded or software. email me at <a href="mailto:sachda2@rpi.edu">sachda2@rpi.edu</a>.'],
+  fun: ['What do you like outside class?', 'matcha, the color blue, page layout, records, and stars. mostly stars.'],
   contact: ['How do I reach you?', 'email <a href="mailto:sachda2@rpi.edu">sachda2@rpi.edu</a>, or find me on <a href="https://www.linkedin.com/in/anyaasachdev/">LinkedIn</a> and <a href="https://github.com/anyaasachdev">GitHub</a>.'],
 };
-const LABELS = { nasa: 'NASA', synth: 'the synth', debate: 'debate', poly: 'the Poly', internship: 'internships', study: 'what i study', odyssey: 'OdysseyRe', signalscope: 'SignalScope', robotics: 'robotics', fun: 'fun facts', contact: 'contact' };
+const FOLLOW = {
+  start: ['nasa', 'synth', 'internship'],
+  nasa: ['robotics', 'synth', 'internship'],
+  synth: ['nasa', 'signalscope', 'internship'],
+  signalscope: ['synth', 'study', 'contact'],
+  study: ['nasa', 'debate', 'internship'],
+  poly: ['debate', 'study', 'contact'],
+  debate: ['poly', 'study', 'contact'],
+  odyssey: ['nasa', 'study', 'internship'],
+  robotics: ['nasa', 'debate', 'internship'],
+  internship: ['nasa', 'odyssey', 'contact'],
+  fun: ['synth', 'poly', 'contact'],
+  contact: ['nasa', 'synth', 'fun'],
+};
+const ALL = ['nasa', 'synth', 'signalscope', 'study', 'debate', 'poly', 'odyssey', 'robotics', 'internship', 'fun', 'contact'];
 const KEYS = [
   ['nasa', /nasa|hunch|mars|trash|eject|airlock|houston/], ['synth', /synth|instrument|chord|esp32/], ['signalscope', /signal|pota|parks|map|radio|ham/],
   ['odyssey', /odyssey|insurance|transformer|\bai\b/], ['internship', /intern|hire|hiring|job|summer|available|looking/], ['study', /study|major|degree|rpi|class|minor|gpa|grade/],
-  ['poly', /poly|newspaper|column|layout|composing|tabloid/], ['debate', /debate|\bld\b|lincoln|forum|nfa|champ/], ['robotics', /robot|frc|first|steminar/],
+  ['poly', /poly|newspaper|column|layout|composing|tabloid/], ['debate', /debate|\bld\b|lincoln|forum|nfa|champ/], ['robotics', /robot|frc|first|steminar|lead|captain/],
   ['contact', /contact|email|reach|linkedin|github|resume|résumé/], ['fun', /fun|fact|like|favorite|hobby|star|record/],
 ];
+const topicsEl = document.getElementById('chatTopics');
 function bubble(cls, content, rich) {
   const b = document.createElement('div');
   b.className = 'bubble ' + cls;
@@ -49,34 +64,52 @@ function bubble(cls, content, rich) {
   chatLog.scrollTop = chatLog.scrollHeight;
   return b;
 }
-function answer(htmlText) {
-  const t = bubble('in typing', '• • •');
-  setTimeout(() => { t.remove(); bubble('in', htmlText, true); }, calm() ? 0 : 500);
+function chips(keys, label) {
+  topicsEl.innerHTML = '';
+  const p = document.createElement('p');
+  p.textContent = label;
+  topicsEl.appendChild(p);
+  keys.forEach((k) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = A[k][0];
+    b.addEventListener('click', () => ask(k, A[k][0]));
+    topicsEl.appendChild(b);
+  });
+  if (keys.length < ALL.length) {
+    const m = document.createElement('button');
+    m.type = 'button';
+    m.className = 'more';
+    m.textContent = 'All questions';
+    m.addEventListener('click', () => chips(ALL, 'Everything I’ve written answers for'));
+    topicsEl.appendChild(m);
+  }
 }
-Object.keys(LABELS).forEach((k) => {
-  const b = document.createElement('button');
-  b.type = 'button';
-  b.textContent = LABELS[k];
-  b.addEventListener('click', () => { bubble('out', A[k][0]); answer(A[k][1]); });
-  document.getElementById('chatTopics').appendChild(b);
-});
+function answer(htmlText, next) {
+  const t = bubble('in typing', '• • •');
+  setTimeout(() => { t.remove(); bubble('in', htmlText, true); chips(next, 'You could also ask'); }, calm() ? 0 : 450);
+}
+function ask(k, said) {
+  bubble('out', said);
+  answer(A[k][1], FOLLOW[k] || FOLLOW.start);
+}
 document.getElementById('chatForm').addEventListener('submit', (e) => {
   e.preventDefault();
   const q = chatInput.value.trim();
   if (!q) return;
   chatInput.value = '';
-  bubble('out', q);
   const low = q.toLowerCase();
   const hit = KEYS.find(([, re]) => re.test(low));
-  if (hit) answer(A[hit[0]][1]);
-  else if (/^(hi|hey|hello|yo)\b/.test(low)) answer('hi!! ask me about my projects, debate or the Poly, or tap a topic below.');
-  else answer('i haven’t written an answer for that one yet. try a topic below, or email me at <a href="mailto:sachda2@rpi.edu">sachda2@rpi.edu</a>.');
+  if (hit) { ask(hit[0], q); return; }
+  bubble('out', q);
+  if (/^(hi|hey|hello|yo)\b/.test(low)) answer('hi!! ask me about my projects, debate or the Poly.', FOLLOW.start);
+  else answer('i haven’t written an answer for that one yet. try one of these, or email me at <a href="mailto:sachda2@rpi.edu">sachda2@rpi.edu</a> and i’ll answer it myself.', FOLLOW.start);
 });
 let greeted = false;
 function openChat() {
   chat.hidden = false;
   chatOpen.setAttribute('aria-expanded', 'true');
-  if (!greeted) { greeted = true; bubble('in', 'hi! you found the chat :)'); bubble('in', 'ask me anything about my work, or tap a topic below.'); }
+  if (!greeted) { greeted = true; bubble('in', 'hi! i’m anyaa. type a question about my work, or start with one of these.'); chips(FOLLOW.start, 'Start here'); }
   chatInput.focus();
 }
 function closeChat() { chat.hidden = true; chatOpen.setAttribute('aria-expanded', 'false'); chatOpen.focus(); }
@@ -119,6 +152,61 @@ function whenVisible(el) {
   return s;
 }
 
+/* ---------- now playing, shared by the 3d record and the flat one ---------- */
+const trackLinks = [...document.querySelectorAll('.tracklist a')];
+const tracks = trackLinks.map((a) => ({ no: a.querySelector('.no').textContent, title: a.querySelector('.t').textContent, href: a.getAttribute('href'), line: a.dataset.line, el: a }));
+const trackHooks = [];
+let cur = 0, soundOn = false, audio = null;
+// one chord per track, a nod to the synth: C, F, A minor, G
+const CHORDS = [[261.63, 329.63, 392.0, 523.25], [174.61, 349.23, 440.0, 523.25], [220.0, 261.63, 329.63, 440.0], [196.0, 246.94, 293.66, 392.0]];
+function chord(i) {
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    const t0 = audio.currentTime + 0.02;
+    const out = audio.createGain();
+    out.gain.value = 0.11;
+    const lp = audio.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = 1900;
+    lp.connect(out); out.connect(audio.destination);
+    CHORDS[i % CHORDS.length].forEach((f, k) => {
+      const o = audio.createOscillator(), g = audio.createGain();
+      o.type = 'triangle'; o.frequency.value = f;
+      const t = t0 + k * 0.045;
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(1, t + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 1.4);
+      o.connect(g); g.connect(lp);
+      o.start(t); o.stop(t + 1.5);
+    });
+  } catch (e) {}
+}
+function setTrack(i, user) {
+  if (!tracks.length) return;
+  cur = (i + tracks.length) % tracks.length;
+  const t = tracks[cur];
+  const no = document.getElementById('npNo'), title = document.getElementById('npTitle'), line = document.getElementById('npLine');
+  if (no) no.textContent = t.no;
+  if (title) { title.textContent = t.title; title.setAttribute('href', t.href); }
+  if (line) line.textContent = t.line;
+  trackLinks.forEach((a, k) => a.classList.toggle('on', k === cur));
+  trackHooks.forEach((f) => f(cur, user));
+  if (user && soundOn) chord(cur);
+}
+if (tracks.length) {
+  document.getElementById('npPrev').addEventListener('click', () => setTrack(cur - 1, true));
+  document.getElementById('npNext').addEventListener('click', () => setTrack(cur + 1, true));
+  const snd = document.getElementById('npSound');
+  snd.addEventListener('click', () => { soundOn = !soundOn; snd.setAttribute('aria-pressed', String(soundOn)); snd.textContent = soundOn ? 'Sound on' : 'Sound'; if (soundOn) chord(cur); });
+  trackLinks.forEach((a, k) => {
+    a.addEventListener('mouseenter', () => setTrack(k, false));
+    a.addEventListener('focus', () => setTrack(k, false));
+  });
+  // the flat record turns a quarter per track and the arm walks inward
+  const vf = document.getElementById('vinylFlat'), af = document.getElementById('armFlat');
+  trackHooks.push((i) => { if (vf) vf.style.transform = `rotate(${i * 90}deg)`; if (af) af.style.setProperty('--arm', `${22 + i * 4}deg`); });
+  setTrack(0, false);
+}
+
 /* ---------- the record ---------- */
 const STAR = [[-0.014, 0.985], [0.592, 0.431], [1.249, 0.837], [1.859, 0.448], [2.555, 0.819], [3.066, 0.373], [3.816, 0.939], [4.26, 0.498], [5.11, 0.931], [5.654, 0.382]];
 let recordStarted = false;
@@ -129,12 +217,13 @@ async function startRecord() {
   let THREE, RoomEnvironment, renderer;
   try { ({ THREE, RoomEnvironment } = await three()); renderer = makeRenderer(THREE, host); }
   catch (e) { console.error('3d failed', e && e.message); setView('flat', false); return; }
+  try { await Promise.all([document.fonts.load('800 54px Archivo'), document.fonts.load('italic 40px Newsreader'), document.fonts.load('600 24px Archivo')]); } catch (e) {}
 
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.6;
   const camera = new THREE.PerspectiveCamera(33, 1, 0.1, 100);
-  scene.environmentIntensity = 0.55;
   camera.position.set(0.5, 11.5, 6.2);
   camera.lookAt(0.5, 0, 0.15);
   const sun = new THREE.DirectionalLight(0xfff4e0, 2.2);
@@ -142,7 +231,7 @@ async function startRecord() {
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
   Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6 });
-  scene.add(sun, new THREE.AmbientLight(0xffffff, 0.35));
+  scene.add(sun, new THREE.AmbientLight(0xffffff, 0.4));
 
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: 0.14 }));
   ground.rotation.x = -Math.PI / 2;
@@ -150,24 +239,26 @@ async function startRecord() {
   ground.receiveShadow = true;
   scene.add(ground);
 
-  const platter = new THREE.Mesh(new THREE.CylinderGeometry(2.75, 2.75, 0.16, 96), new THREE.MeshStandardMaterial({ color: 0x9a968d, metalness: 0.8, roughness: 0.35 }));
+  const platter = new THREE.Mesh(new THREE.CylinderGeometry(2.75, 2.75, 0.16, 96), new THREE.MeshStandardMaterial({ color: 0xb9b9b6, metalness: 0.85, roughness: 0.3 }));
   platter.position.set(-0.2, 0.23, 0);
   platter.castShadow = true;
   platter.receiveShadow = true;
   scene.add(platter);
 
-  // the vinyl: grooves drawn on a canvas, cobalt and a little see-through like a colored pressing
+  // a pale blue colored pressing, with a quiet gap between each track
   const gc = document.createElement('canvas');
   gc.width = gc.height = 1024;
   const g = gc.getContext('2d');
-  g.fillStyle = '#1a2896';
+  g.fillStyle = '#9fc3d6';
   g.fillRect(0, 0, 1024, 1024);
-  for (let r = 180; r < 508; r += 3) {
-    g.strokeStyle = `rgba(${r % 9 ? '18,28,110' : '120,140,240'},${r % 9 ? 0.35 : 0.25})`;
-    g.lineWidth = 1.2;
+  const GAPS = [432, 356, 280];
+  for (let r = 196; r < 506; r += 2.5) {
+    if (GAPS.some((x) => Math.abs(r - x) < 7)) continue;
+    g.strokeStyle = (Math.round(r) % 7) ? 'rgba(60,98,124,.22)' : 'rgba(255,255,255,.28)';
+    g.lineWidth = 1;
     g.beginPath(); g.arc(512, 512, r, 0, Math.PI * 2); g.stroke();
   }
-  [260, 330, 410].forEach((r) => { g.strokeStyle = 'rgba(10,16,70,.55)'; g.lineWidth = 5; g.beginPath(); g.arc(512, 512, r, 0, Math.PI * 2); g.stroke(); });
+  GAPS.forEach((r) => { g.strokeStyle = 'rgba(200,226,238,.9)'; g.lineWidth = 10; g.beginPath(); g.arc(512, 512, r, 0, Math.PI * 2); g.stroke(); });
   const grooves = new THREE.CanvasTexture(gc);
   grooves.colorSpace = THREE.SRGBColorSpace;
   grooves.anisotropy = 8;
@@ -175,9 +266,9 @@ async function startRecord() {
   record.position.set(-0.2, 0.33, 0);
   scene.add(record);
   const disc = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.6, 0.05, 128), [
-    new THREE.MeshPhysicalMaterial({ color: 0x16238a, roughness: 0.4, clearcoat: 0.5, clearcoatRoughness: 0.35 }),
-    new THREE.MeshPhysicalMaterial({ map: grooves, color: 0xb8c0ff, roughness: 0.38, clearcoat: 0.6, clearcoatRoughness: 0.3 }),
-    new THREE.MeshPhysicalMaterial({ color: 0x1b2a9c }),
+    new THREE.MeshPhysicalMaterial({ color: 0x86b0c6, roughness: 0.3, clearcoat: 0.8, transparent: true, opacity: 0.92 }),
+    new THREE.MeshPhysicalMaterial({ map: grooves, roughness: 0.32, clearcoat: 0.9, clearcoatRoughness: 0.2, transparent: true, opacity: 0.93 }),
+    new THREE.MeshPhysicalMaterial({ color: 0x86b0c6, transparent: true, opacity: 0.9 }),
   ]);
   disc.castShadow = true;
   record.add(disc);
@@ -186,15 +277,15 @@ async function startRecord() {
   const lc = document.createElement('canvas');
   lc.width = lc.height = 512;
   const l = lc.getContext('2d');
-  l.fillStyle = '#f2eadb'; l.beginPath(); l.arc(256, 256, 256, 0, Math.PI * 2); l.fill();
-  l.strokeStyle = '#1b2a9c'; l.lineWidth = 4; l.beginPath(); l.arc(256, 256, 230, 0, Math.PI * 2); l.stroke();
-  l.fillStyle = '#1b2a9c'; l.textAlign = 'center';
-  l.font = '700 70px Caveat, cursive'; l.fillText('anyaa sachdev', 256, 185);
-  l.font = '600 30px "DM Sans", sans-serif'; l.fillText('SIDE A  ·  RPI ’30', 256, 340);
-  l.font = 'italic 52px "Instrument Serif", serif'; l.fillText('things i made', 256, 395);
-  l.fillStyle = '#f4bd2a'; l.strokeStyle = '#1c1f33'; l.lineWidth = 4;
+  l.fillStyle = '#f1ebdf'; l.beginPath(); l.arc(256, 256, 256, 0, Math.PI * 2); l.fill();
+  l.strokeStyle = '#1f37c7'; l.lineWidth = 4; l.beginPath(); l.arc(256, 256, 232, 0, Math.PI * 2); l.stroke();
+  l.fillStyle = '#1f37c7'; l.textAlign = 'center';
+  l.font = '800 40px Archivo, sans-serif'; l.fillText('ANYAA SACHDEV', 256, 178);
+  l.font = '600 22px Archivo, sans-serif'; l.fillText('SIDE A  ·  ISSUE NO. 3', 256, 338);
+  l.font = 'italic 40px Newsreader, serif'; l.fillText('things i made', 256, 388);
+  l.fillStyle = '#f4bd2a'; l.strokeStyle = '#17181f'; l.lineWidth = 4;
   l.beginPath(); STAR.forEach(([a, r], i) => { const x = 256 + Math.sin(a) * r * 46, y = 256 - Math.cos(a) * r * 46 + 2; i ? l.lineTo(x, y) : l.moveTo(x, y); }); l.closePath(); l.fill(); l.stroke();
-  l.fillStyle = '#1c1f33'; l.beginPath(); l.arc(256, 256, 9, 0, Math.PI * 2); l.fill();
+  l.fillStyle = '#17181f'; l.beginPath(); l.arc(256, 256, 9, 0, Math.PI * 2); l.fill();
   const labelTex = new THREE.CanvasTexture(lc);
   labelTex.colorSpace = THREE.SRGBColorSpace;
   const label = new THREE.Mesh(new THREE.CircleGeometry(0.92, 64), new THREE.MeshStandardMaterial({ map: labelTex, roughness: 0.8 }));
@@ -206,7 +297,7 @@ async function startRecord() {
   scene.add(spindle);
 
   // tonearm, pivots from the back right corner
-  const chrome = new THREE.MeshStandardMaterial({ color: 0xdedede, metalness: 1, roughness: 0.18 });
+  const chrome = new THREE.MeshStandardMaterial({ color: 0xdedede, metalness: 1, roughness: 0.16 });
   const armPivot = new THREE.Group();
   armPivot.position.set(3.3, 0.62, -2.1);
   scene.add(armPivot);
@@ -219,7 +310,7 @@ async function startRecord() {
   tube.position.set(0, 0.05, 2.1);
   tube.castShadow = true;
   armPivot.add(tube);
-  const head = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.14, 0.6), new THREE.MeshStandardMaterial({ color: 0xf2eadb, roughness: 0.5 }));
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.14, 0.6), new THREE.MeshStandardMaterial({ color: 0x2b2b30, roughness: 0.5 }));
   head.position.set(0, -0.02, 4.35);
   head.castShadow = true;
   armPivot.add(head);
@@ -227,18 +318,20 @@ async function startRecord() {
   weight.rotation.x = Math.PI / 2;
   weight.position.set(0, 0.05, -0.55);
   armPivot.add(weight);
-  const REST = -0.12, PLAY = -0.5;
-  armPivot.rotation.y = REST;
+  const armFor = (i) => -0.47 - 0.085 * i;
+  let armTarget = armFor(cur), armLift = 0;
+  armPivot.rotation.y = -0.12;
 
-  // chrome stars around it, like the stickers
+  // puffy chrome stars, like the ones you sent
   const shape = new THREE.Shape();
   STAR.forEach(([a, r], i) => { const x = Math.sin(a) * r, y = Math.cos(a) * r; i ? shape.lineTo(x, y) : shape.moveTo(x, y); });
-  const starGeo = new THREE.ExtrudeGeometry(shape, { depth: 0.18, bevelEnabled: true, bevelSize: 0.12, bevelThickness: 0.12, bevelSegments: 5 });
+  const starGeo = new THREE.ExtrudeGeometry(shape, { depth: 0.12, bevelEnabled: true, bevelSize: 0.2, bevelThickness: 0.24, bevelSegments: 8, curveSegments: 4 });
   starGeo.center();
+  starGeo.computeVertexNormals();
   const stars = [];
-  const spots = [[-3.1, 1.2, -0.3, 0.4, 0x9aa0aa], [-2.9, 0.9, 2.1, 0.3, 0xf4bd2a], [3.5, 1.1, 1.5, 0.38, 0x9aa0aa], [1.4, 1.5, -2.8, 0.28, 0xf4bd2a]];
+  const spots = [[-3.15, 1.2, -0.4, 0.42, 0xb8bcc4], [-2.9, 0.9, 2.15, 0.3, 0xf4bd2a], [3.55, 1.1, 1.5, 0.4, 0xb8bcc4], [1.5, 1.5, -2.8, 0.28, 0xf4bd2a]];
   spots.forEach(([x, y, z, s, c], i) => {
-    const m = new THREE.Mesh(starGeo, new THREE.MeshStandardMaterial({ color: c, metalness: 1, roughness: c === 0xf4bd2a ? 0.3 : 0.08 }));
+    const m = new THREE.Mesh(starGeo, new THREE.MeshStandardMaterial({ color: c, metalness: 1, roughness: c === 0xf4bd2a ? 0.28 : 0.06 }));
     m.position.set(x, y, z);
     m.scale.setScalar(s);
     m.rotation.set(-1.1 + i * 0.3, i, 0.4 * i);
@@ -248,38 +341,31 @@ async function startRecord() {
     stars.push(m);
   });
 
-  // spin and drag
-  let speed = (33.3 / 60) * Math.PI * 1.2, target = speed, dragging = false, lastX = 0, lastT = 0, armTarget = PLAY;
+  // when the track changes the needle lifts, moves to that track's groove and drops
+  trackHooks.push((i) => { armTarget = armFor(i); armLift = 1; });
+
+  // spinning it changes tracks: every quarter turn you drag moves one track
+  const STEP = 1.75;
+  let speed = (33.3 / 60) * Math.PI * 1.2, base0 = speed, dragging = false, lastX = 0, lastT = 0, acc = 0;
+  const hint = document.getElementById('dragHint');
   const el = renderer.domElement;
-  el.addEventListener('pointerdown', (e) => { dragging = true; lastX = e.clientX; lastT = performance.now(); el.setPointerCapture(e.pointerId); });
+  el.addEventListener('pointerdown', (e) => { dragging = true; lastX = e.clientX; lastT = performance.now(); el.setPointerCapture(e.pointerId); if (hint) hint.classList.add('gone'); });
   el.addEventListener('pointermove', (e) => {
     if (!dragging) return;
     const now = performance.now();
     const dx = e.clientX - lastX;
     const dt = Math.max(now - lastT, 1) / 1000;
-    record.rotation.y -= dx * 0.012;
-    speed = -dx * 0.012 / dt * -1;
+    const d = dx * 0.014;
+    record.rotation.y -= d;
+    speed = d / dt;
+    acc += d;
+    while (acc >= STEP) { acc -= STEP; setTrack(cur + 1, true); }
+    while (acc <= -STEP) { acc += STEP; setTrack(cur - 1, true); }
     lastX = e.clientX; lastT = now;
   });
   const up = () => { dragging = false; };
   el.addEventListener('pointerup', up);
   el.addEventListener('pointercancel', up);
-
-  // the tracklist moves the arm
-  document.querySelectorAll('.tracklist a').forEach((a) => {
-    const i = Number(a.dataset.track);
-    const angle = PLAY - 0.07 * (i + 1);
-    a.addEventListener('mouseenter', () => { armTarget = angle; });
-    a.addEventListener('focus', () => { armTarget = angle; });
-    a.addEventListener('mouseleave', () => { armTarget = PLAY; });
-    a.addEventListener('click', (e) => {
-      if (calm() || html.dataset.view !== '3d') return;
-      e.preventDefault();
-      armTarget = angle - 0.05;
-      target = speed * 3;
-      setTimeout(() => { location.href = a.href; }, 420);
-    });
-  });
 
   function resize() {
     const w = host.clientWidth, h = host.clientHeight;
@@ -297,11 +383,12 @@ async function startRecord() {
     if (!vis.on || document.hidden || html.dataset.view !== '3d') return;
     const t = clock.elapsedTime;
     if (!dragging) {
-      if (!calm()) speed += (target - speed) * 0.04;
-      else speed = 0;
+      speed += ((calm() ? 0 : base0) - speed) * 0.05;
       record.rotation.y -= speed * dt;
     }
-    armPivot.rotation.y += ((calm() ? PLAY : armTarget) - armPivot.rotation.y) * 0.08;
+    armPivot.rotation.y += (armTarget - armPivot.rotation.y) * 0.1;
+    armLift += ((Math.abs(armTarget - armPivot.rotation.y) > 0.01 ? 1 : 0) - armLift) * 0.15;
+    armPivot.rotation.x = -armLift * 0.06;
     if (!calm()) stars.forEach((s) => { s.position.y = s.userData.y + Math.sin(t * 0.8 + s.userData.i) * 0.12; s.rotation.z += dt * 0.25; });
     renderer.render(scene, camera);
   });
@@ -368,8 +455,8 @@ async function startCad() {
   sc.width = 600; sc.height = 450;
   const s = sc.getContext('2d');
   s.fillStyle = '#0f1838'; s.fillRect(0, 0, 600, 450);
-  s.fillStyle = '#f4bd2a'; s.font = '700 64px Caveat, cursive'; s.textAlign = 'center'; s.fillText('C maj', 300, 250);
-  s.fillStyle = 'rgba(255,255,255,.6)'; s.font = '500 22px "DM Sans", sans-serif'; s.fillText('hold maj, press C', 300, 300);
+  s.fillStyle = '#f4bd2a'; s.font = '800 60px Archivo, sans-serif'; s.textAlign = 'center'; s.fillText('C maj', 300, 250);
+  s.fillStyle = 'rgba(255,255,255,.6)'; s.font = '500 22px Archivo, sans-serif'; s.fillText('hold maj, press C', 300, 300);
   const st = new THREE.CanvasTexture(sc);
   st.colorSpace = THREE.SRGBColorSpace;
   const screen = new THREE.Mesh(new THREE.PlaneGeometry(58.5, 44.2), new THREE.MeshBasicMaterial({ map: st, toneMapped: false }));
@@ -476,7 +563,7 @@ async function startEjector() {
   rig.add(oled);
   function oledSay(text) {
     o.fillStyle = '#050a14'; o.fillRect(0, 0, 256, 96);
-    o.fillStyle = '#8fd3ff'; o.font = '600 30px "DM Sans", monospace'; o.textAlign = 'center';
+    o.fillStyle = '#8fd3ff'; o.font = '700 30px Archivo, monospace'; o.textAlign = 'center';
     o.fillText(text, 128, 60);
     oledTex.needsUpdate = true;
   }
