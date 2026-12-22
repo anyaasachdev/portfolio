@@ -1,17 +1,10 @@
 {
-  "name": "Anyaa Sachdev Portfolio",
+  "name": "Anyaa Sachdev",
   "short_name": "Anyaa",
-  "description": "An interactive engineering and writing portfolio presented as a customized Mac desktop.",
+  "description": "Engineering, writing and debate by Anyaa Sachdev.",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#f1e7a7",
-  "theme_color": "#f1e7a7",
-  "icons": [
-    {
-      "src": "assets/finder-icon.png",
-      "sizes": "1024x1024",
-      "type": "image/png",
-      "purpose": "any"
-    }
-  ]
+  "background_color": "#0a2a6e",
+  "theme_color": "#0a2a6e",
+  "icons": [{ "src": "assets/star.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
 }

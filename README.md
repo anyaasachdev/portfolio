@@ -1,26 +1,30 @@
-# Anyaa Sachdev Portfolio
+# anyaasachdev.com
 
-An interactive engineering and writing portfolio presented as a customized Mac desktop.
+My portfolio, drawn as a blueprint on a night sky.
 
-## Publish with GitHub Pages
+The top of the page is a 3D model of the pocket chord synth I'm designing, built from the same case dimensions as its CAD files. Each key opens a section of the site, the colored buttons play chords, and George, the monkey who lives on its screen, can give you a tour. There's also a chat in the corner that answers the basics, a photo album, and an accessible view.
 
-1. Create a new public GitHub repository. A name such as `portfolio` works well.
-2. Upload the root website files and the complete `assets` folder to the repository.
-3. In the repository, open **Settings**, then **Pages**.
-4. Under **Build and deployment**, choose **Deploy from a branch**.
-5. Select the `main` branch and the `/ (root)` folder, then save.
-6. GitHub will provide a public address after the first deployment finishes.
+## Views
 
-The `.nojekyll` file keeps GitHub Pages from processing the site through Jekyll. All paths are relative, so the portfolio works from either a project address such as `username.github.io/portfolio/` or a custom domain.
+- **3D**: the synth in three.js
+- **Flat**: a top-down drawing of the synth, no WebGL
+- **Accessible**: one column, larger plain type, high contrast, no motion or sound
 
-## Local preview
+The site remembers which view you picked.
 
-Open `index.html` directly or serve this folder with any static web server.
+## Running it
 
-## Updating the live site
+It's plain HTML, CSS and JavaScript with no build step. three.js is vendored in `assets/vendor`, so serve the folder with any static server:
 
-Edit `index.html`, `styles.css`, `script.js`, or files inside `assets`, then push the changes to the selected GitHub Pages branch. GitHub Pages republishes the site automatically.
+```
+python3 -m http.server
+```
 
-## Current interaction model
+then open http://localhost:8000. Opening `index.html` straight from disk won't load the 3D view, because browsers block ES modules on `file://`.
 
-Dock icons open portfolio windows. Windows can be dragged, minimized, maximized, and closed. Search, menu-bar controls, project case studies, Messages prompts, résumé access, and external portfolio links all work without a framework or build step.
+## Files
+
+- `index.html`: all of the content
+- `styles.css`: the blueprint look and the three views
+- `script.js`: the synth, George's tour, the chat and the photo viewer
+- `assets/img`: photos, compressed to WebP

@@ -1,234 +1,694 @@
-(() => {
-  const desktop = document.querySelector('.desktop-canvas');
-  const windows = [...document.querySelectorAll('[data-window]')];
-  const activeApp = document.querySelector('#active-app');
-  const dockGuide = document.querySelector('#dock-guide');
-  const menuPopover = document.querySelector('#menu-popover');
-  const spotlight = document.querySelector('#spotlight');
-  const spotlightQuery = document.querySelector('#spotlight-query');
-  const spotlightResults = document.querySelector('#spotlight-results');
-  let topZ = 20;
-  const findWindow = id => document.querySelector(`[data-window="${id}"]`);
-  const dockFor = id => document.querySelector(`.dock [data-open="${id}"]`);
-  const searchItems = [
-    { id:'about', title:'About ANYAA', detail:'RPI ECSE ’30 · writer · KE2JDL', terms:'about me bio anyaa introduction rpi ecse class 2030 polytechnic ham amateur radio technician ke2jdl' },
-    { id:'projects', title:'Completed engineering work', detail:'NASA HUNCH and applied AI at OdysseyRe', terms:'projects work engineering case studies resume nasa hunch mars trash ejector waste of space fdr odysseyre applied ai' },
-    { id:'resume', title:'Résumé', detail:'Education, experience, coursework, and contact', terms:'resume cv education experience coursework contact skills pdf' },
-    { id:'awards', title:'Awards & honors', detail:'2025 VLD state champion + selected honors', terms:'awards honors accomplishments recognition finalist champion debate vld state dean list math fair ap scholar nyscame ncfl' },
-    { id:'writing', title:'Writing', detail:'An Ode to You + Substack', terms:'writing book author an ode to you amazon substack essays' },
-    { id:'notes', title:'Current semester', detail:'Diff eq, ECSE, CS, songwriting, and CAD', terms:'ideas notes coursework classes semester differential equations intro ecse computer science songwriting engineering communications cad radio polytechnic learning' },
-    { id:'photos', title:'Photo archive', detail:'Life, lately', terms:'photos archive life travel places' },
-    { id:'terminal', title:'Technical details', detail:'Stack, skills, and contact links', terms:'resume cv technical stack skills contact' },
-    { id:'messages', title:'Message ANYAA', detail:'Ask a quick question', terms:'message chat questions contact anyaa' }
-  ];
-  const projectDetails = {
-    mars: {
-      number:'01', eyebrow:'AEROSPACE SYSTEMS · NASA HUNCH', title:'Mars Trash Ejector', meta:'Lead Programmer · 2026 · Final Design Review',
-      summary:'A crew-safe, modular Mars trash-ejection prototype built for NASA HUNCH, combining an airlock, slip-gear mechanism, sensor interlocks, and a clear operator interface.',
-      cards:[
-        ['System architecture','Arduino Uno control, 128×32 I²C OLED, six RGB status LEDs, continuous-rotation hatch servo, and a limit switch checked every 10 ms.'],
-        ['Ejection mechanism','A stepper-driven rack and pinion with a slip gear, custom carbon-fiber plate, plunger, and 125:1 transmission ratio.'],
-        ['Safety logic','Hatch-position and latch-engagement sensing block an unsafe cycle; a mid-cycle abort halts motion, preserves pressure state, and requires a manual reset.'],
-        ['Validated outcome','Eight trials averaged 0.66 m vertical height, 0.37 s airtime, 0.33 m horizontal travel, and 0.91 m/s horizontal velocity. The project advanced to Final Design Review, and NASA retained the completed prototype.']
-      ],
-      tags:['ARDUINO','STEPPER MOTOR','125:1 DRIVE','SAFETY INTERLOCKS','OLED','FDR'],
-      photo:'assets/fdr-team-with-erin-overcash.jpg',
-      photoAlt:'Waste of Space team with NASA astronaut Erin Overcash at Final Design Review',
-      photoCaption:'Waste of Space with NASA astronaut Erin Overcash at Final Design Review · April 2026',
-      image:'assets/mars-trash-ejector-poster.jpg',
-      imageAlt:'Waste of Space Mars Trash Ejector engineering poster',
-      links:[
-        ['Live project site','https://hhhwasteofspace.weebly.com/'],
-        ['Project brochure','assets/waste-of-space-brochure.pdf'],
-        ['Engineering poster','assets/waste-of-space-poster.pdf']
-      ]
-    },
-    odyssey: {
-      number:'02', eyebrow:'APPLIED AI · ODYSSEYRE', title:'AI Tools at OdysseyRe', meta:'AI Engineering Intern · Summer 2025 · Completed',
-      summary:'Internal tools that applied AI and automation to practical insurance and legal workflows.',
-      cards:[
-        ['The challenge','Turn dense, high-stakes information into structured signals people could review more consistently and efficiently.'],
-        ['My contribution','Built tools for legal-risk assessment and data automation, keeping the human decision-maker in the loop.'],
-        ['Engineering process','Worked from real operational needs, iterated with stakeholders, and shaped the output so it was useful beyond a technical demo.'],
-        ['Outcome','Presented the work to more than 100 engineers and translated the system for both technical and non-technical audiences.']
-      ],
-      tags:['APPLIED AI','AUTOMATION','RISK ASSESSMENT','COMMUNICATION']
-    }
-  };
-  const notePages = {
-    semester: `<time>RPI · ECSE ’30</time><h2>Current coursework</h2><p class="note-lede">Five courses across mathematics, computing, electrical engineering, design communication, and songwriting.</p><div class="course-list"><span><b>01</b>Differential Equations</span><span><b>02</b>Introduction to ECSE</span><span><b>03</b>Computer Science I</span><span><b>04</b>Songwriting Workshop</span><span><b>05</b>Engineering Communications / CAD</span></div><p class="note-foot">Rensselaer Polytechnic Institute · Class of 2030</p>`,
-    radio: `<time>AMATEUR RADIO</time><h2>KE2JDL</h2><p class="note-lede">FCC Technician class amateur radio license.</p><label><input type="checkbox" checked> Pass Technician license exam</label><label><input type="checkbox"> Log more contacts from campus</label><label><input type="checkbox"> Build and test an antenna</label><label><input type="checkbox"> Document equipment and results</label><p class="note-foot">Callsign: KE2JDL</p>`,
-    poly: `<time>CAMPUS NEWSPAPER</time><h2>The Polytechnic</h2><p class="note-lede">Reporting and writing for RPI’s student newspaper.</p><label><input type="checkbox"> Interview notes</label><label><input type="checkbox"> Sources and links</label><label><input type="checkbox"> Draft</label><label><input type="checkbox"> Fact check</label><p class="note-foot">Published clips can be added here.</p>`,
-  };
+// anyaa's portfolio
+// a blueprint of my pocket synth, george who lives on its screen, and a chat that answers the basics
 
-  function focusWindow(win) {
-    if (!win) return;
-    windows.forEach(item => item.classList.remove('focused'));
-    win.classList.add('focused');
-    win.style.zIndex = ++topZ;
-    activeApp.textContent = win.dataset.app || 'Finder';
-  }
-  function hideSystemPanels() {
-    menuPopover.hidden = true; spotlight.hidden = true;
-    document.querySelectorAll('[data-menu].menu-active').forEach(button => button.classList.remove('menu-active'));
-  }
-  function openWindow(id) {
-    const win = findWindow(id);
-    if (!win) return;
-    windows.forEach(item => { if (item !== win) item.classList.remove('active', 'focused', 'minimized'); });
-    win.classList.remove('minimized'); win.classList.add('active');
-    dockFor(id)?.classList.add('running');
-    focusWindow(win); hideSystemPanels();
-    dockGuide?.classList.add('dismissed');
-  }
-  function closeWindow(win) {
-    win.classList.remove('active', 'focused', 'minimized', 'maximized');
-    dockFor(win.dataset.window)?.classList.remove('running');
-    activeApp.textContent = 'ANYAA’s Portfolio';
-  }
-  function showMenu(button, name) {
-    const menus = {
-      apple: `<button data-open="about"><b>About This Portfolio</b></button><hr><button data-action="show-desktop">Show Desktop</button><button data-open="messages">Message ANYAA…</button><hr><span class="menu-meta">Designed and built by Anyaa.</span>`,
-      file: `<button data-open="about">Open About</button><button data-open="projects">Open Projects</button><button data-open="resume">Open Résumé</button><button data-open="awards">Open Awards</button><hr><span class="disabled">Print Portfolio…</span>`,
-      edit: `<span class="disabled">Undo</span><hr><span class="disabled">Cut</span><span class="disabled">Copy</span><span class="disabled">Paste</span>`,
-      view: `<button data-action="show-desktop">Show Desktop</button><button data-action="reset-windows">Reset Window Position</button><hr><span class="menu-meta">Double-click a title bar to maximize.</span>`,
-      window: `<button data-action="minimize-front">Minimize Front Window</button><button data-action="close-front">Close Front Window</button><hr><button data-open="messages">Messages</button>`,
-      help: `<div class="menu-help"><b>How to explore</b><p>Use the Dock to open each part of the portfolio. One window stays up at a time.</p><p>Try Search for “resume,” “projects,” or “about me.” Drag any title bar to move a window.</p></div><hr><button data-open="messages">Ask ANYAA instead…</button>`,
-      wifi: `<div class="wifi-menu"><div><b>Wi-Fi</b><span class="toggle-on">On</span></div><hr><small>CURRENT NETWORK</small><strong><i></i> NY-WHEREVER-WIFI-WORKS</strong><p>Current location: Troy, New York<br>Station: KE2JDL · Technician</p><hr><small>PREFERRED CONDITIONS</small><span>window seat</span><span>matcha nearby</span><span>notifications off</span></div>`
-    };
-    const wasOpen = !menuPopover.hidden && button.classList.contains('menu-active');
-    hideSystemPanels(); if (wasOpen) return;
-    menuPopover.innerHTML = menus[name] || ''; menuPopover.hidden = false; button.classList.add('menu-active');
-    const rect = button.getBoundingClientRect();
-    const width = name === 'help' || name === 'wifi' ? 250 : 205;
-    menuPopover.style.width = `${width}px`;
-    menuPopover.style.left = `${Math.min(innerWidth - width - 8, Math.max(8, rect.left))}px`;
-  }
-  function renderSearch(query = '') {
-    const normalized = query.trim().toLowerCase();
-    const matches = searchItems.filter(item => !normalized || `${item.title} ${item.detail} ${item.terms}`.toLowerCase().includes(normalized));
-    spotlightResults.innerHTML = `<small>${normalized ? 'SEARCH RESULTS' : 'SUGGESTED SEARCHES'}</small>${matches.length ? matches.map((item,index) => `<button data-open="${item.id}" class="${index === 0 ? 'selected' : ''}"><span class="result-icon">${item.title.charAt(0)}</span><span><b>${item.title}</b><em>${item.detail}</em></span><kbd>↵</kbd></button>`).join('') : '<p class="no-results">No exact match. Try “projects,” “resume,” or “about me.”</p>'}`;
-  }
-  function showSpotlight() {
-    hideSystemPanels(); spotlight.hidden = false; spotlightQuery.value = ''; renderSearch(); spotlightQuery.focus();
-  }
+const html = document.documentElement;
 
-  document.addEventListener('click', event => {
-    const opener = event.target.closest('[data-open]');
-    if (opener) { openWindow(opener.dataset.open); return; }
-    const menuButton = event.target.closest('[data-menu]');
-    if (menuButton) { event.stopPropagation(); showMenu(menuButton, menuButton.dataset.menu); return; }
-    const action = event.target.closest('[data-action]')?.dataset.action;
-    if (action) {
-      const front = windows.find(item => item.classList.contains('focused'));
-      if (action === 'show-desktop') windows.forEach(item => item.classList.remove('active', 'focused'));
-      if (action === 'reset-windows' && front) { front.style.left = ''; front.style.top = ''; }
-      if (action === 'minimize-front' && front) { front.classList.add('minimized'); setTimeout(() => front.classList.remove('active'), 240); }
-      if (action === 'close-front' && front) closeWindow(front);
-      hideSystemPanels(); return;
-    }
-    if (!event.target.closest('#menu-popover') && !event.target.closest('#spotlight')) hideSystemPanels();
+// case layout in mm, the same numbers as the synth's gen_case.py
+const CASE = { W: 218, D: 120, H: 28 };
+const SCREEN = { x: 53.4, y: 64, w: 69.2, h: 50 };
+const WHITE_NOTES = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+const BLACK_NOTES = [['C#', 0], ['D#', 1], ['F#', 3], ['G#', 4], ['A#', 5]];
+const KEY_W = 25, KEY_D = 20, KEY_PITCH = 28, WHITE_Y = 20, BLACK_Y = 44;
+const CHORDS = [
+  { name: 'maj', steps: [0, 4, 7], color: '#ffd23f' },
+  { name: 'min', steps: [0, 3, 7], color: '#ff7a5f' },
+  { name: 'sus', steps: [0, 5, 7], color: '#7fd1ff' },
+  { name: 'dim', steps: [0, 3, 6], color: '#8be3a8' },
+  { name: '7', steps: [0, 4, 7, 10], color: '#c9b6ff' },
+  { name: 'add9', steps: [0, 4, 7, 14], color: '#ff9fc8' },
+];
+const KNOBS = [[161, 97], [201, 97], [161, 73], [201, 73]];
+const SEMITONE = { C: 0, 'C#': 1, D: 2, 'D#': 3, E: 4, F: 5, 'F#': 6, G: 7, 'G#': 8, A: 9, 'A#': 10, B: 11 };
+const KEYBOARD = { a: 'C', w: 'C#', s: 'D', e: 'D#', d: 'E', f: 'F', t: 'F#', g: 'G', y: 'G#', h: 'A', u: 'A#', j: 'B' };
+
+function keyLayout() {
+  const mid = CASE.W / 2;
+  const keys = WHITE_NOTES.map((n, i) => ({ note: n, black: false, x: mid + (i - 3) * KEY_PITCH, y: WHITE_Y }));
+  BLACK_NOTES.forEach(([n, after]) => keys.push({ note: n, black: true, x: mid + (after - 3 + 0.5) * KEY_PITCH, y: BLACK_Y }));
+  return keys;
+}
+function chordLayout() {
+  return CHORDS.map((c, i) => ({ ...c, x: 14 + (i % 2) * 17, y: 66 + (2 - Math.floor(i / 2)) * 17 }));
+}
+
+// every section that a key opens says so in its own data-key, so the copy only lives in the html
+const sections = {};
+document.querySelectorAll('[data-key]').forEach((el) => {
+  sections[el.dataset.key] = { id: el.id, head: el.dataset.head, kicker: el.dataset.kicker };
+});
+
+function flash(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.classList.remove('flash');
+  void el.offsetWidth;
+  el.classList.add('flash');
+}
+window.addEventListener('hashchange', () => flash(location.hash.slice(1)));
+
+/* ---------- sound ---------- */
+let audio = null;
+let soundOn = true;
+try { soundOn = localStorage.getItem('sound') !== 'off'; } catch (e) {}
+const soundBtn = document.getElementById('sound');
+function paintSound() {
+  soundBtn.setAttribute('aria-pressed', String(soundOn));
+  soundBtn.textContent = soundOn ? 'Sound on' : 'Sound off';
+}
+paintSound();
+soundBtn.addEventListener('click', () => {
+  soundOn = !soundOn;
+  try { localStorage.setItem('sound', soundOn ? 'on' : 'off'); } catch (e) {}
+  paintSound();
+});
+function play(semis) {
+  if (!soundOn || html.dataset.edition === 'a11y') return;
+  audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+  const now = audio.currentTime;
+  const out = audio.createGain();
+  out.gain.value = 0.15 / Math.sqrt(semis.length);
+  out.connect(audio.destination);
+  semis.forEach((s) => {
+    const osc = audio.createOscillator();
+    const env = audio.createGain();
+    osc.type = 'triangle';
+    osc.frequency.value = 261.63 * Math.pow(2, s / 12);
+    env.gain.setValueAtTime(0, now);
+    env.gain.linearRampToValueAtTime(1, now + 0.015);
+    env.gain.exponentialRampToValueAtTime(0.001, now + 1.1);
+    osc.connect(env).connect(out);
+    osc.start(now);
+    osc.stop(now + 1.2);
   });
-  document.querySelector('#search-trigger').addEventListener('click', event => { event.stopPropagation(); showSpotlight(); });
-  spotlight.addEventListener('click', event => { if (event.target === spotlight) hideSystemPanels(); });
-  spotlightQuery.addEventListener('input', () => renderSearch(spotlightQuery.value));
-  spotlightQuery.addEventListener('keydown', event => { if (event.key === 'Enter') { const first = spotlightResults.querySelector('[data-open]'); if (first) openWindow(first.dataset.open); } });
-  document.addEventListener('keydown', event => {
-    if (event.key === 'Escape') hideSystemPanels();
-    if ((event.metaKey || event.ctrlKey) && event.code === 'Space') { event.preventDefault(); showSpotlight(); }
+}
+
+/* ---------- the synth screen, where george lives ---------- */
+const screenState = { awake: false, tag: 'GEORGE', title: 'press a key to open a section', kicker: 'hi, i’m george', bounce: 0 };
+const skyStars = Array.from({ length: 40 }, (_, i) => ({ x: (i * 97) % 552, y: 50 + ((i * 61 + (i % 7) * 13) % 340), r: (i % 3) + 1 }));
+
+function wrap(ctx, text, maxW) {
+  const words = text.split(' ');
+  const lines = [];
+  let line = '';
+  words.forEach((w) => {
+    const test = line ? line + ' ' + w : w;
+    if (ctx.measureText(test).width > maxW && line) { lines.push(line); line = w; } else line = test;
   });
-
-  windows.forEach(win => {
-    const bar = win.querySelector('.window-bar');
-    win.addEventListener('pointerdown', () => focusWindow(win));
-    win.querySelector('.close').addEventListener('click', event => { event.stopPropagation(); closeWindow(win); });
-    win.querySelector('.minimize').addEventListener('click', event => { event.stopPropagation(); win.classList.add('minimized'); setTimeout(() => win.classList.remove('active'), 240); });
-    win.querySelector('.maximize').addEventListener('click', event => { event.stopPropagation(); win.classList.toggle('maximized'); focusWindow(win); });
-    bar.addEventListener('dblclick', event => { if (!event.target.closest('button')) win.classList.toggle('maximized'); });
-    let drag = null;
-    bar.addEventListener('pointerdown', event => {
-      if (event.target.closest('button') || win.classList.contains('maximized') || innerWidth <= 700) return;
-      const rect = win.getBoundingClientRect(); drag = { x: event.clientX - rect.left, y: event.clientY - rect.top };
-      bar.setPointerCapture(event.pointerId); focusWindow(win);
-    });
-    bar.addEventListener('pointermove', event => {
-      if (!drag) return;
-      const host = desktop.getBoundingClientRect();
-      const left = Math.min(Math.max(0, host.width - win.offsetWidth), Math.max(0, event.clientX - host.left - drag.x));
-      const top = Math.min(Math.max(0, host.height - win.offsetHeight - 72), Math.max(0, event.clientY - host.top - drag.y));
-      win.style.left = `${left}px`; win.style.top = `${top}px`;
-    });
-    const endDrag = () => { drag = null; }; bar.addEventListener('pointerup', endDrag); bar.addEventListener('pointercancel', endDrag);
-  });
-
-  const projectDetail = document.querySelector('#project-detail');
-  const projectDetailContent = document.querySelector('#project-detail-content');
-  document.querySelectorAll('[data-project-detail]').forEach(button => button.addEventListener('click', event => {
-    event.stopPropagation();
-    const project = projectDetails[button.dataset.projectDetail];
-    if (!project) return;
-    const links = project.links?.map(([label,url]) => `<a href="${url}" target="_blank" rel="noreferrer">${label} ↗</a>`).join('') || '';
-    const photo = project.photo ? `<figure class="case-fdr-photo"><img src="${project.photo}" alt="${project.photoAlt}"><figcaption>${project.photoCaption}</figcaption></figure>` : '';
-    const media = project.image ? `<figure class="case-media"><img src="${project.image}" alt="${project.imageAlt}"><figcaption>Technical poster · open the full-resolution artifact above</figcaption></figure>` : '';
-    projectDetailContent.innerHTML = `<div class="case-head"><span>${project.number} / ${project.eyebrow}</span><h2>${project.title}</h2><p>${project.meta}</p></div><p class="case-summary">${project.summary}</p>${links ? `<div class="case-links">${links}</div>` : ''}${photo}<div class="case-grid">${project.cards.map(([title,copy]) => `<article><span>${title}</span><p>${copy}</p></article>`).join('')}</div><div class="case-tags">${project.tags.map(tag => `<span>${tag}</span>`).join('')}</div>${media}`;
-    projectDetail.hidden = false;
-    projectDetail.scrollTop = 0;
-  }));
-  document.querySelector('#project-back')?.addEventListener('click', () => { projectDetail.hidden = true; });
-
-  const noteContent = document.querySelector('#note-content');
-  document.querySelectorAll('[data-note]').forEach(button => button.addEventListener('click', () => {
-    document.querySelectorAll('[data-note]').forEach(item => item.classList.remove('selected'));
-    button.classList.add('selected');
-    noteContent.innerHTML = notePages[button.dataset.note] || notePages.radio;
-  }));
-
-  const answers = {
-    study: ['What are you studying?', 'I’m pursuing a dual degree in Electrical Engineering and Computer &amp; Systems Engineering at RPI, class of 2030. Right now I’m taking Differential Equations, Intro to ECSE, Computer Science I, Songwriting Workshop, and Engineering Communications/CAD.'],
-    nasa: ['Tell me about NASA', 'I led programming for our NASA HUNCH Mars Trash Ejector. Across 8 trials, it averaged 0.33 m of horizontal travel at 0.91 m/s. I programmed control logic, operator feedback, a 10 ms hatch-safety check, and the abort sequence. We reached Final Design Review, and NASA retained the completed prototype.'],
-    odyssey: ['What did you do at OdysseyRe?', 'I built internal AI prototypes for legal-risk assessment and data automation, then presented the work and its limits to more than 100 people across IT and engineering.'],
-    skills: ['What are your technical skills?', 'Systems engineering, prototyping, CAD, Arduino, Raspberry Pi, sensor integration, web development, and UX design. Debate and writing also made technical communication one of my strongest skills.'],
-    now: ['What are you doing now?', 'I’m about a month into RPI, so the honest answer is coursework, getting involved with <i>The Polytechnic</i>, and learning the campus. I’m also using my FCC Technician license and handheld amateur radio under callsign KE2JDL.'],
-    awards: ['Which award means the most?', 'NASA HUNCH Final Design Review means a lot because it represents a completed engineering system that NASA chose to retain. I’m also proud of becoming the 2025 Varsity Lincoln-Douglas New York State Champion and placing 27th nationally in Public Forum at NCFL Grand Nationals.'],
-    writing: ['You wrote a book?', 'I did! It’s called <i>An Ode to You</i>, and it’s about resilience, loss, grief, and purpose. There’s an Amazon link in the Writing app.'],
-    radio: ['Why amateur radio?', 'I hold an FCC Technician class amateur radio license and use a handheld radio. My callsign is KE2JDL.'],
-    debate: ['How did debate shape you?', 'Debate taught me to explain complicated ideas clearly, listen closely, and defend a decision with evidence. I was the 2025 Varsity Lincoln-Douglas New York State Champion.'],
-    ncfl: ['NCFL Grand Nationals?', 'I competed in Public Forum at NCFL Grand Nationals in Chicago with my partner Noah Berlin. We broke to double-octofinals and placed 27th nationally. You can find our photo in the Photos app.'],
-    poly: ['What’s The Poly?', '<i>The Polytechnic</i> is RPI’s student newspaper. It’s one of the places where my engineering brain and writing brain get to coexist.'],
-    likes: ['Quick facts about you', 'Matcha, the color blue, writing, and interfaces with carefully considered details.'],
-    outside: ['Outside of class?', 'I work with <i>The Polytechnic</i>, hold the amateur radio callsign KE2JDL, and write. I also published <i>An Ode to You</i>.'],
-    resume: ['Can I see your résumé?', 'Yes. Open the Résumé file on the desktop or choose Résumé from the File menu. I’m also rebuilding it to reflect college and my current work.'],
-    contact: ['How do I reach you?', 'Email me at <a href="mailto:sachda2@rpi.edu">sachda2@rpi.edu</a>, or find me on <a href="https://github.com/anyaasachdev" target="_blank" rel="noreferrer">GitHub</a> and <a href="https://www.linkedin.com/in/anyaasachdev/" target="_blank" rel="noreferrer">LinkedIn</a>.']
-  };
-  function appendMessage(question, answer) {
-    const thread = document.querySelector('#message-thread');
-    const outgoing = document.createElement('div'); outgoing.className = 'bubble outgoing'; outgoing.textContent = question;
-    const incoming = document.createElement('div'); incoming.className = 'bubble incoming'; incoming.innerHTML = answer;
-    thread.append(outgoing, incoming); thread.scrollTop = thread.scrollHeight;
+  if (line) lines.push(line);
+  return lines;
+}
+function starPath(ctx, cx, cy, r, tilt) {
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + tilt + (i * Math.PI) / 5;
+    const rr = i % 2 ? r * 0.45 : r * (0.85 + ((i * 7) % 3) * 0.08);
+    ctx.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr);
   }
-  document.querySelectorAll('[data-question]').forEach(button => button.addEventListener('click', () => {
-    const [question, answer] = answers[button.dataset.question];
-    document.querySelectorAll('.message-topics [data-question]').forEach(item => item.classList.remove('active'));
-    button.classList.add('active'); appendMessage(question, answer);
-  }));
-  const messageKeywords = [
-    ['nasa', /nasa|hunch|mars|trash|ejector|fdr/], ['odyssey', /odyssey|intern|insurance|artificial intelligence|\bai\b/],
-    ['study', /study|studying|rpi|ecse|college|major|school|degree/], ['now', /right now|currently|college life|campus/], ['skills', /skill|technical|technology|arduino|raspberry|cad/], ['writing', /write|writing|book|ode|substack|author/],
-    ['radio', /radio|ham|callsign|ke2jdl/], ['ncfl', /ncfl|grand nationals|public forum|noah/], ['debate', /debate|vld|lincoln.?douglas|state champ/], ['poly', /poly|newspaper|journalism/], ['outside', /outside|songwriting|fun/],
-    ['resume', /resume|résumé|cv/], ['awards', /award|honor|achievement|recognition/], ['contact', /contact|email|reach|github|linkedin/], ['likes', /like|facts|personality|about you|who are you/]
-  ];
-  document.querySelector('#message-composer')?.addEventListener('submit', event => {
-    event.preventDefault(); const input = document.querySelector('#message-input'); const question = input.value.trim(); if (!question) return;
-    const match = messageKeywords.find(([,pattern]) => pattern.test(question.toLowerCase()));
-    const answer = match ? answers[match[0]][1] : 'I haven’t added that answer yet. Try one of the questions above, or email me at <a href="mailto:sachda2@rpi.edu">sachda2@rpi.edu</a>.';
-    appendMessage(question, answer); input.value = '';
+  ctx.closePath();
+}
+
+function drawScreen(ctx) {
+  const W = 552, H = 400;
+  ctx.fillStyle = '#0f1838';
+  ctx.fillRect(0, 0, W, H);
+  skyStars.forEach((s, i) => {
+    if (s.r === 3) { ctx.fillStyle = '#ffd23f'; starPath(ctx, s.x, s.y, 6, i * 0.3); ctx.fill(); }
+    else { ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.fillRect(s.x, s.y, s.r, s.r); }
   });
-  dockGuide?.querySelector('button').addEventListener('click', () => dockGuide.classList.add('dismissed'));
-  function updateClock() {
-    const now = new Date();
-    const weekday = now.toLocaleDateString([], { weekday:'short' }); const month = now.toLocaleDateString([], { month:'short' });
-    const time = now.toLocaleTimeString([], { hour:'numeric', minute:'2-digit' });
-    document.querySelector('#clock').textContent = `${weekday} ${month} ${now.getDate()} ${time}`;
+  ctx.fillStyle = '#ffd23f';
+  ctx.font = '500 17px "IBM Plex Mono", monospace';
+  ctx.textAlign = 'left';
+  ctx.fillText('ANYAA OS', 22, 34);
+  ctx.textAlign = 'right';
+  ctx.fillText(screenState.tag, W - 22, 34);
+  ctx.textAlign = 'left';
+  ctx.fillStyle = 'rgba(255,210,63,.45)';
+  ctx.fillRect(22, 46, W - 44, 2);
+
+  // george
+  const bob = screenState.bounce > 0 ? Math.sin(screenState.bounce) * 8 : 0;
+  const mx = 128, my = 236 + bob;
+  const fur = '#8a5a3c', face = '#e7bf98', dark = '#2a1a10';
+  const disc = (x, y, r, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); };
+  const oval = (x, y, rx, ry, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); };
+  disc(mx - 74, my - 6, 30, fur); disc(mx + 74, my - 6, 30, fur);
+  disc(mx - 74, my - 6, 16, face); disc(mx + 74, my - 6, 16, face);
+  disc(mx, my, 76, fur);
+  oval(mx - 24, my - 14, 30, 34, face); oval(mx + 24, my - 14, 30, 34, face); oval(mx, my + 28, 50, 36, face);
+  ctx.strokeStyle = dark; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  if (screenState.awake) {
+    disc(mx - 24, my - 14, 13, '#fff'); disc(mx + 24, my - 14, 13, '#fff');
+    disc(mx - 21, my - 11, 7, dark); disc(mx + 27, my - 11, 7, dark);
+    ctx.beginPath(); ctx.arc(mx, my + 26, 24, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+  } else {
+    ctx.beginPath(); ctx.arc(mx - 24, my - 16, 11, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
+    ctx.beginPath(); ctx.arc(mx + 24, my - 16, 11, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
+    ctx.beginPath(); ctx.arc(mx, my + 34, 9, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#ffd23f';
+    ctx.font = '700 26px "Caveat", cursive';
+    ctx.fillText('z', mx + 70, my - 70);
+    ctx.font = '700 36px "Caveat", cursive';
+    ctx.fillText('z', mx + 90, my - 100);
   }
-  updateClock(); setInterval(updateClock, 30000); focusWindow(findWindow('about'));
+  disc(mx - 9, my + 12, 4, dark); disc(mx + 9, my + 12, 4, dark);
+
+  const tx = 240, tw = W - tx - 22;
+  ctx.fillStyle = '#ff9a80';
+  ctx.font = '500 17px "IBM Plex Mono", monospace';
+  ctx.fillText(screenState.kicker.toUpperCase(), tx, 112);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '600 30px "IBM Plex Sans", sans-serif';
+  wrap(ctx, screenState.title, tw).slice(0, 6).forEach((l, i) => ctx.fillText(l, tx, 156 + i * 38));
+}
+
+const screenListeners = [];
+function refreshScreen() { screenListeners.forEach((fn) => fn()); }
+function bounce() { screenState.bounce = 0.01; }
+
+/* ---------- pressing things ---------- */
+const nowLink = document.getElementById('now');
+let lastRoot = 'C';
+function pressNote(note) {
+  lastRoot = note;
+  play([SEMITONE[note]]);
+  const s = sections[note];
+  screenState.awake = true;
+  screenState.tag = 'KEY ' + note;
+  if (s) {
+    screenState.title = s.head;
+    screenState.kicker = s.kicker;
+    nowLink.href = '#' + s.id;
+    nowLink.textContent = `Go to: ${s.head} ↓`;
+  }
+  bounce();
+  refreshScreen();
+}
+let starBurst = null;
+function pressChord(i) {
+  const c = CHORDS[i];
+  play(c.steps.map((st) => SEMITONE[lastRoot] + st));
+  screenState.awake = true;
+  screenState.tag = lastRoot + ' ' + c.name;
+  bounce();
+  refreshScreen();
+  if (starBurst) starBurst(c.color);
+}
+
+/* ---------- flat drawing ---------- */
+const flatScreen = document.getElementById('flatScreen');
+const flatCtx = flatScreen.getContext('2d');
+screenListeners.push(() => drawScreen(flatCtx));
+const flatButtons = {};
+const pct = (v, of) => (v / of) * 100 + '%';
+keyLayout().forEach((k) => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = k.black ? 'black' : 'white';
+  Object.assign(b.style, {
+    left: pct(k.x - KEY_W / 2, CASE.W), width: pct(KEY_W, CASE.W),
+    top: pct(CASE.D - k.y - KEY_D / 2, CASE.D), height: pct(KEY_D, CASE.D),
+  });
+  b.textContent = k.note;
+  const s = sections[k.note];
+  b.setAttribute('aria-label', s ? `${k.note}, ${s.head}` : k.note);
+  b.addEventListener('click', () => pressNote(k.note));
+  document.getElementById('flatKeys').appendChild(b);
+  flatButtons[k.note] = b;
+});
+chordLayout().forEach((c, i) => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'chord';
+  b.style.setProperty('--c', c.color);
+  Object.assign(b.style, { left: pct(c.x - 6.5, CASE.W), width: pct(13, CASE.W), top: pct(CASE.D - c.y - 6.5, CASE.D), height: pct(13, CASE.D) });
+  b.textContent = c.name;
+  b.setAttribute('aria-label', `Play a ${c.name} chord`);
+  b.addEventListener('click', () => pressChord(i));
+  document.getElementById('flatChords').appendChild(b);
+});
+document.querySelectorAll('.flat-knobs i').forEach((el, i) => {
+  el.style.left = pct(KNOBS[i][0], CASE.W);
+  el.style.top = pct(CASE.D - KNOBS[i][1], CASE.D);
+});
+(function flatTick() {
+  if (screenState.bounce > 0 && html.dataset.edition === 'flat') {
+    screenState.bounce += 0.23;
+    if (screenState.bounce > Math.PI * 4) screenState.bounce = 0;
+    drawScreen(flatCtx);
+  }
+  requestAnimationFrame(flatTick);
 })();
+
+/* ---------- computer keyboard plays the synth ---------- */
+const press3d = {};
+window.addEventListener('keydown', (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+  if (html.dataset.edition === 'a11y') return;
+  if (/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(e.target.tagName) && e.key !== 'Escape') {
+    if (e.target.tagName !== 'BUTTON') return;
+  }
+  if (!chat.hidden || document.querySelector('dialog[open]')) return;
+  const k = e.key.toLowerCase();
+  if (KEYBOARD[k]) {
+    const note = KEYBOARD[k];
+    pressNote(note);
+    const b = flatButtons[note];
+    if (b) { b.classList.add('down'); setTimeout(() => b.classList.remove('down'), 130); }
+    if (press3d.note) press3d.note(note);
+  } else if (/^[1-6]$/.test(k)) {
+    pressChord(Number(k) - 1);
+    if (press3d.chord) press3d.chord(Number(k) - 1);
+  }
+});
+
+/* ---------- views ---------- */
+let started3d = false;
+function setEdition(ed, save) {
+  html.dataset.edition = ed;
+  document.querySelectorAll('button[data-edition]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.edition === ed)));
+  if (save) { try { localStorage.setItem('edition', ed); } catch (e) {} }
+  if (ed === '3d' && !started3d) start3d();
+  refreshScreen();
+}
+document.querySelectorAll('button[data-edition]').forEach((b) => b.addEventListener('click', () => setEdition(b.dataset.edition, true)));
+
+/* ---------- messages ---------- */
+const chat = document.getElementById('chat');
+const chatLog = document.getElementById('chatLog');
+const chatInput = document.getElementById('chatInput');
+const chatFab = document.getElementById('chatFab');
+const ANSWERS = {
+  nasa: ['Tell me about NASA', 'i led a four-person NASA HUNCH team and owned all the electrical work on our mars trash ejector: wiring, soldering, sensors and every line of control code. the hatch interlock checks a limit switch every 10 ms and aborts if the inner hatch opens. we made it to final design review in houston, and NASA kept the prototype.'],
+  synth: ['What’s the synth?', 'it’s a pocket chord synth i’m designing from scratch. hold a chord type, press one note, and the whole chord plays. inside: an ESP32 with a touchscreen, a DAC for headphones and a speaker, a key matrix and four knobs, all in a 218 x 120 x 28 mm printed case. the 3D model up top uses its real dimensions.'],
+  signalscope: ['What’s SignalScope?', 'a live map of parks on the air activations with band and solar conditions next to it. i’m a ham (KE2JDL), and i wanted one place to see who’s on the air and which bands are open.'],
+  odyssey: ['What did you do at OdysseyRe?', 'i was an AI engineering intern in summer 2025. i evaluated internal AI prototypes with SQL and Python, pseudocoded two internal tools, wrote evaluation reports for leadership, and taught 100+ engineers and IT staff how transformers work.'],
+  study: ['What are you studying?', 'electrical, computer and systems engineering at RPI, class of 2030. it’s a dual major: electrical engineering plus computer and systems engineering, with minors in strategic communication and quantum computing. this spring it’s data structures, computer components and operations, multivariable calc, physics I and strategic writing.'],
+  poly: ['What do you do at the Poly?', 'i’m the composing editor at The Polytechnic, RPI’s student paper, so i lay out the pages. 8 tabloids so far. i also write <i>Burden of Proof</i>, a philosophy and policy column about who holds power and who gets to check it.'],
+  debate: ['Tell me about debate', 'i debated all four years of high school, mostly LD. i won the NY state title in varsity LD in 2025 and broke at NCFL grand nationals in public forum with Noah Berlin. now i debate for RPI, and in december 2026 i won the novice NFA-LD division at the hampden-sydney invitational.'],
+  robotics: ['Robotics?', 'i captained FRC team 3624, a 60+ person team, and we raised $10,000 in grants and sponsorship. i also founded women in STEMinar, which grew past 100 attendees and got picked up by another team.'],
+  radio: ['Why amateur radio?', 'i hold a general class license, callsign KE2JDL, and i’m part of W2SZ, RPI’s amateur radio club. it’s also why i built SignalScope.'],
+  writing: ['You wrote a book?', 'i did! it’s called <a href="https://www.amazon.com/Ode-You-Anyaa-Sachdev/dp/B0F1X7HSMZ"><i>An Ode to You</i></a>, and it’s about resilience, grief, loss and purpose.'],
+  awards: ['Proudest wins?', 'NASA keeping our prototype, winning the NY state title in varsity LD, being an international computer science competition finalist (out of 3,800+ students), and FIRST dean’s list semifinalist.'],
+  campus: ['What are you involved in?', 'the Poly (late on tabloid nights), RPI debate, W2SZ radio club, and the indian student association.'],
+  fun: ['Fun facts', 'matcha, the color blue, page layout, and stars. obviously the stars.'],
+  internship: ['Are you looking for an internship?', 'yes! i’m looking for a summer 2027 engineering internship in hardware, embedded or software. email me at <a href="mailto:sachda2@rpi.edu">sachda2@rpi.edu</a>.'],
+  resume: ['Can I see your résumé?', 'of course, here it is: <a href="assets/anyaa-sachdev-resume.pdf">résumé (PDF)</a>.'],
+  contact: ['How do I reach you?', 'email me at <a href="mailto:sachda2@rpi.edu">sachda2@rpi.edu</a>, or find me on <a href="https://www.linkedin.com/in/anyaasachdev/">LinkedIn</a> and <a href="https://github.com/anyaasachdev">GitHub</a>.'],
+};
+const TOPICS = ['nasa', 'synth', 'debate', 'poly', 'internship', 'study', 'odyssey', 'signalscope', 'robotics', 'awards', 'campus', 'writing', 'fun', 'contact'];
+const TOPIC_LABELS = { nasa: 'NASA HUNCH', synth: 'the synth', debate: 'debate', poly: 'the Poly', internship: 'internships', study: 'what I study', odyssey: 'OdysseyRe', signalscope: 'SignalScope', robotics: 'robotics', awards: 'awards', campus: 'campus', writing: 'my book', fun: 'fun facts', contact: 'contact' };
+const KEYWORDS = [
+  ['nasa', /nasa|hunch|mars|trash|eject|airlock|houston/], ['synth', /synth|instrument|chord|esp32|monkey|george/],
+  ['signalscope', /signal|pota|parks on the air|map/], ['odyssey', /odyssey|intern(ship)? (at|with)|insurance|transformer/],
+  ['internship', /internship|hire|hiring|job|summer|available|looking/], ['study', /study|major|degree|rpi|class|course|minor|school/],
+  ['poly', /poly|newspaper|paper|column|layout|composing|tabloid/], ['debate', /debate|\bld\b|lincoln|public forum|nfa|state champ|ncfl/],
+  ['robotics', /robot|frc|first|steminar|women in/], ['radio', /radio|ham|callsign|ke2jdl|w2sz/], ['writing', /book|ode|write|author|substack/],
+  ['awards', /award|honor|proud|achievement|win/], ['campus', /club|involved|campus|isa|indian student/], ['resume', /resume|résumé|cv/],
+  ['contact', /contact|email|reach|linkedin|github/], ['fun', /fun|fact|like|favorite|hobby|star/],
+];
+
+function bubble(cls, content, asHtml) {
+  const b = document.createElement('div');
+  b.className = 'bubble ' + cls;
+  if (asHtml) b.innerHTML = content; else b.textContent = content;
+  chatLog.appendChild(b);
+  chatLog.scrollTop = chatLog.scrollHeight;
+  return b;
+}
+function reply(answerHtml) {
+  const t = bubble('in typing', '• • •');
+  const calm = html.dataset.edition === 'a11y' || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  setTimeout(() => { t.remove(); bubble('in', answerHtml, true); }, calm ? 0 : 550);
+}
+function ask(key, text) {
+  bubble('out', text || ANSWERS[key][0]);
+  reply(ANSWERS[key][1]);
+}
+TOPICS.forEach((k) => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.textContent = TOPIC_LABELS[k];
+  b.addEventListener('click', () => ask(k));
+  document.getElementById('chatTopics').appendChild(b);
+});
+document.getElementById('chatForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const q = chatInput.value.trim();
+  if (!q) return;
+  chatInput.value = '';
+  const lower = q.toLowerCase();
+  const hit = KEYWORDS.find(([, re]) => re.test(lower));
+  bubble('out', q);
+  if (/^(hi|hey|hello|yo|hii+)\b/.test(lower) && !hit) reply('hi!! ask me about my projects, debate, the Poly, or tap a topic below.');
+  else reply(hit ? ANSWERS[hit[0]][1] : 'i haven’t added an answer for that one yet. try a topic below, or email me at <a href="mailto:sachda2@rpi.edu">sachda2@rpi.edu</a>.');
+});
+let chatGreeted = false;
+function openChat() {
+  chat.hidden = false;
+  chatFab.setAttribute('aria-expanded', 'true');
+  if (!chatGreeted) {
+    chatGreeted = true;
+    bubble('in', 'hi! you found the chat :)');
+    bubble('in', 'ask me anything about my work, or tap a topic below.');
+  }
+  chatInput.focus();
+}
+function closeChat() {
+  chat.hidden = true;
+  chatFab.setAttribute('aria-expanded', 'false');
+  chatFab.focus();
+}
+document.querySelectorAll('[data-open-chat]').forEach((b) => b.addEventListener('click', () => (chat.hidden ? openChat() : closeChat())));
+document.getElementById('chatClose').addEventListener('click', closeChat);
+chat.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeChat(); });
+
+/* ---------- photo album ---------- */
+const lightbox = document.getElementById('lightbox');
+document.querySelectorAll('.polaroid').forEach((p) => {
+  p.addEventListener('click', () => {
+    const img = p.querySelector('img');
+    document.getElementById('lightboxImg').src = p.dataset.full;
+    document.getElementById('lightboxImg').alt = img.alt;
+    document.getElementById('lightboxCap').textContent = p.querySelector('span').textContent;
+    lightbox.showModal();
+  });
+});
+lightbox.addEventListener('click', (e) => { if (e.target === lightbox) lightbox.close(); });
+
+/* ---------- george's tour ---------- */
+const TOUR = [
+  ['top', 'hi, i’m george. i live on anyaa’s synth. want a quick tour? it’s seven stops.'],
+  ['highlights', 'start here. these are the big ones: a state title, a NASA review, and a lot of late nights at the paper.'],
+  ['synth', 'this is the synth i live in. she’s designing it from zero, pins, case and all.'],
+  ['hunch', 'her airlock passed NASA’s final design review, and NASA kept it. i’m still not over it.'],
+  ['beyond', 'she also lays out RPI’s newspaper and wins debate rounds. not at the same time. usually.'],
+  ['album', 'the photo album. tap any photo to see it bigger.'],
+  ['contact', 'want to work with her? email’s right here. or tap “message anyaa” in the corner for quick answers. bye for now!'],
+];
+const tour = document.getElementById('tour');
+const tourText = document.getElementById('tourText');
+let tourStep = 0;
+function showTour(i) {
+  tourStep = Math.max(0, Math.min(TOUR.length - 1, i));
+  const [id, line] = TOUR[tourStep];
+  tourText.textContent = line;
+  document.getElementById('tourBack').disabled = tourStep === 0;
+  document.getElementById('tourNext').textContent = tourStep === TOUR.length - 1 ? 'Done' : 'Next';
+  const target = document.getElementById(id);
+  if (target) {
+    target.scrollIntoView({ behavior: html.dataset.edition === 'a11y' ? 'auto' : 'smooth', block: 'start' });
+    flash(id);
+  }
+  screenState.awake = true;
+  screenState.tag = `TOUR ${tourStep + 1}/${TOUR.length}`;
+  screenState.kicker = 'george says';
+  screenState.title = line;
+  bounce();
+  refreshScreen();
+}
+document.getElementById('tourStart').addEventListener('click', () => { tour.hidden = false; showTour(0); document.getElementById('tourNext').focus(); });
+document.getElementById('tourNext').addEventListener('click', () => (tourStep === TOUR.length - 1 ? endTour() : showTour(tourStep + 1)));
+document.getElementById('tourBack').addEventListener('click', () => showTour(tourStep - 1));
+document.getElementById('tourEnd').addEventListener('click', endTour);
+tour.addEventListener('keydown', (e) => { if (e.key === 'Escape') endTour(); });
+function endTour() {
+  tour.hidden = true;
+  screenState.tag = 'GEORGE';
+  screenState.kicker = 'tour over';
+  screenState.title = 'press a key to open a section';
+  refreshScreen();
+  document.getElementById('tourStart').focus();
+}
+
+/* ---------- 3D blueprint ---------- */
+// lopsided star outlines: [angle, radius] pairs
+const STAR_SHAPES = [
+  [[-0.014, 0.985], [0.592, 0.431], [1.249, 0.837], [1.859, 0.448], [2.555, 0.819], [3.066, 0.373], [3.816, 0.939], [4.26, 0.498], [5.11, 0.931], [5.654, 0.382]],
+  [[-0.284, 0.812], [0.263, 0.394], [0.853, 0.893], [1.58, 0.478], [2.227, 0.928], [2.851, 0.453], [3.469, 0.856], [4.227, 0.499], [4.817, 0.942], [5.32, 0.392]],
+  [[-0.23, 0.953], [0.478, 0.479], [1.103, 0.992], [1.842, 0.36], [2.317, 0.982], [3.008, 0.497], [3.619, 0.815], [4.303, 0.469], [4.845, 0.817], [5.488, 0.495]],
+  [[0.063, 0.849], [0.687, 0.368], [1.483, 0.836], [2.054, 0.423], [2.594, 0.946], [3.208, 0.45], [3.833, 0.884], [4.484, 0.398], [5.294, 0.961], [5.763, 0.484]],
+];
+
+async function start3d() {
+  started3d = true;
+  const host = document.getElementById('stage3d');
+  let THREE, OrbitControls, RoundedBoxGeometry, renderer;
+  try {
+    THREE = await import('three');
+    ({ OrbitControls } = await import('./assets/vendor/OrbitControls.js'));
+    ({ RoundedBoxGeometry } = await import('./assets/vendor/RoundedBoxGeometry.js'));
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  } catch (e) {
+    setEdition('flat', false);
+    return;
+  }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  host.appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 200);
+  camera.position.set(0, 20, 24);
+  scene.add(new THREE.HemisphereLight(0xdfe9ff, 0x0a2a6e, 2.0));
+  const sun = new THREE.DirectionalLight(0xffffff, 1.4);
+  sun.position.set(6, 14, 10);
+  scene.add(sun);
+
+  const synth = new THREE.Group();
+  scene.add(synth);
+  const X = (mm) => (mm - CASE.W / 2) / 10;
+  const Z = (mm) => (CASE.D / 2 - mm) / 10;
+  const TOP = CASE.H / 20;
+  const lineMat = new THREE.LineBasicMaterial({ color: 0xeaf2ff, transparent: true, opacity: 0.9 });
+  const faint = new THREE.LineBasicMaterial({ color: 0xb4c9f2, transparent: true, opacity: 0.55 });
+  const outline = (mesh, mat = lineMat, angle = 25) => {
+    const e = new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry, angle), mat);
+    mesh.add(e);
+    return mesh;
+  };
+  const solid = (hex, op = 1) => new THREE.MeshStandardMaterial({ color: hex, roughness: 0.8, transparent: op < 1, opacity: op });
+
+  synth.add(outline(new THREE.Mesh(new RoundedBoxGeometry(CASE.W / 10, CASE.H / 10, CASE.D / 10, 4, 0.55), solid(0x1d4aa8, 0.92)), lineMat, 30));
+
+  // screen
+  const scrCanvas = document.createElement('canvas');
+  scrCanvas.width = 552; scrCanvas.height = 400;
+  const scrCtx = scrCanvas.getContext('2d');
+  const scrTex = new THREE.CanvasTexture(scrCanvas);
+  scrTex.colorSpace = THREE.SRGBColorSpace;
+  scrTex.anisotropy = 4;
+  const sx = X(SCREEN.x + SCREEN.w / 2), sz = Z(SCREEN.y + SCREEN.h / 2);
+  const bezel = outline(new THREE.Mesh(new THREE.BoxGeometry(SCREEN.w / 10 + 0.5, 0.08, SCREEN.h / 10 + 0.5), solid(0x0b1c48)));
+  bezel.position.set(sx, TOP + 0.02, sz);
+  synth.add(bezel);
+  const screen = new THREE.Mesh(new THREE.PlaneGeometry(SCREEN.w / 10, SCREEN.h / 10), new THREE.MeshBasicMaterial({ map: scrTex, toneMapped: false }));
+  screen.rotation.x = -Math.PI / 2;
+  screen.position.set(sx, TOP + 0.07, sz);
+  synth.add(screen);
+  const paint3d = () => { drawScreen(scrCtx); scrTex.needsUpdate = true; };
+  screenListeners.push(paint3d);
+  paint3d();
+
+  // keys and chord buttons
+  const clickable = [];
+  function labelTex(text) {
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 200;
+    const x = c.getContext('2d');
+    x.fillStyle = '#eaf2ff'; x.textAlign = 'center';
+    x.font = '500 60px "IBM Plex Mono", monospace';
+    x.fillText(text, 128, 150);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }
+  function addButton(w, d, h, hex, x, z, label, onPress, edgeMat) {
+    const g = new THREE.Group();
+    const m = outline(new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 2, Math.min(0.12, h / 3)), solid(hex)), edgeMat || lineMat, 30);
+    g.add(m);
+    if (label) {
+      const lab = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.8, d * 0.8), new THREE.MeshBasicMaterial({ map: labelTex(label), transparent: true, toneMapped: false }));
+      lab.rotation.x = -Math.PI / 2;
+      lab.position.y = h / 2 + 0.005;
+      g.add(lab);
+    }
+    const restY = TOP + h / 2;
+    g.position.set(x, restY, z);
+    g.userData = { restY, depth: 0, onPress };
+    m.userData.group = g;
+    clickable.push(m);
+    synth.add(g);
+    return g;
+  }
+  const keyGroups = {};
+  keyLayout().forEach((k) => {
+    keyGroups[k.note] = addButton(KEY_W / 10, KEY_D / 10, 0.42, k.black ? 0x0d2257 : 0x2b5fc4, X(k.x), Z(k.y), k.note, () => pressNote(k.note));
+  });
+  const chordGroups = chordLayout().map((c, i) => addButton(1.3, 1.3, 0.5, 0x1d4aa8, X(c.x), Z(c.y), null, () => pressChord(i),
+    new THREE.LineBasicMaterial({ color: new THREE.Color(c.color) })));
+
+  const knobs = KNOBS.map(([kx, ky], i) => {
+    const g = new THREE.Group();
+    g.add(outline(new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 1.1, 16), solid(i === 0 ? 0x8a6d12 : 0x1d4aa8)), i === 0 ? new THREE.LineBasicMaterial({ color: 0xffd23f }) : lineMat, 10));
+    const tick = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.05, 0.5), new THREE.MeshBasicMaterial({ color: 0xffd23f }));
+    tick.position.set(0, 0.57, -0.45);
+    g.add(tick);
+    g.position.set(X(kx), TOP + 0.55, Z(ky));
+    synth.add(g);
+    return g;
+  });
+
+  // dimension lines, like a drawing
+  function textSprite(text) {
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 64;
+    const x = c.getContext('2d');
+    x.fillStyle = '#b4c9f2'; x.textAlign = 'center';
+    x.font = '500 36px "IBM Plex Mono", monospace';
+    x.fillText(text, 128, 44);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true }));
+    s.scale.set(3.2, 0.8, 1);
+    return s;
+  }
+  function dimension(a, b, offset, label) {
+    const pts = [a.clone().add(offset), b.clone().add(offset)];
+    const g = new THREE.Group();
+    g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), faint));
+    [a, b].forEach((p) => g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([p, p.clone().add(offset.clone().multiplyScalar(1.25))]), faint)));
+    const s = textSprite(label);
+    s.position.copy(pts[0].clone().lerp(pts[1], 0.5)).add(offset.clone().normalize().multiplyScalar(0.6));
+    g.add(s);
+    synth.add(g);
+  }
+  const hw = CASE.W / 20, hd = CASE.D / 20, hh = CASE.H / 20;
+  dimension(new THREE.Vector3(-hw, -hh, hd), new THREE.Vector3(hw, -hh, hd), new THREE.Vector3(0, 0, 1.4), '218 mm');
+  dimension(new THREE.Vector3(hw, -hh, hd), new THREE.Vector3(hw, -hh, -hd), new THREE.Vector3(1.4, 0, 0), '120 mm');
+  dimension(new THREE.Vector3(-hw, -hh, hd), new THREE.Vector3(-hw, hh, hd), new THREE.Vector3(-1.4, 0, 0), '28 mm');
+
+  // lopsided yellow stars: three stickers on the case, more floating around it
+  const starGeos = STAR_SHAPES.map((pts, si) => {
+    const shape = new THREE.Shape();
+    pts.forEach(([a, r], i) => {
+      const px = Math.cos(a + Math.PI / 2) * r, py = Math.sin(a + Math.PI / 2) * r;
+      i ? shape.lineTo(px, py) : shape.moveTo(px, py);
+    });
+    return new THREE.ExtrudeGeometry(shape, { depth: si % 2 ? 0.2 : 0.14, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.04, bevelSegments: 2 });
+  });
+  const starMat = new THREE.MeshStandardMaterial({ color: 0xffd23f, emissive: 0x5a4300, roughness: 0.35, metalness: 0.2 });
+  [[140, 106, 0.8, 0], [206, 46, 0.6, 2], [7, 112, 0.5, 3]].forEach(([px, py, s, si], i) => {
+    const st = new THREE.Mesh(starGeos[si], starMat);
+    st.rotation.x = -Math.PI / 2;
+    st.rotation.z = 0.4 - i * 0.6;
+    st.scale.set(s, s, 0.25);
+    st.position.set(X(px), TOP + 0.01, Z(py));
+    synth.add(st);
+  });
+  const floaters = [];
+  for (let i = 0; i < 14; i++) {
+    const st = new THREE.Mesh(starGeos[i % 4], starMat);
+    const a = (i / 14) * Math.PI * 2 + 0.2;
+    const r = 13.5 + (i % 3) * 1.8;
+    st.position.set(Math.cos(a) * r, 1 + ((i * 37) % 8) - 2.5, Math.sin(a) * r * 0.7 - 2.5);
+    st.scale.setScalar(0.32 + (i % 4) * 0.12);
+    st.userData = { a, y: st.position.y, spin: 0.25 + (i % 5) * 0.12 };
+    scene.add(st);
+    floaters.push(st);
+  }
+  const bursts = [];
+  starBurst = (color) => {
+    const mat = new THREE.MeshStandardMaterial({ color: new THREE.Color(color), emissive: new THREE.Color(color).multiplyScalar(0.3), roughness: 0.4 });
+    for (let i = 0; i < 9; i++) {
+      const st = new THREE.Mesh(starGeos[i % 4], mat);
+      st.scale.setScalar(0.26);
+      st.position.set(sx, TOP + 0.6, sz);
+      const a = (i / 9) * Math.PI * 2;
+      st.userData = { v: new THREE.Vector3(Math.cos(a) * 0.09, 0.16 + (i % 3) * 0.03, Math.sin(a) * 0.09), life: 1 };
+      scene.add(st);
+      bursts.push(st);
+    }
+  };
+  press3d.note = (n) => { if (keyGroups[n]) keyGroups[n].userData.depth = 0.28; };
+  press3d.chord = (i) => { chordGroups[i].userData.depth = 0.28; };
+
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.target.set(0, 0, 0.8);
+  Object.assign(controls, { enableZoom: false, enablePan: false, enableDamping: true, minPolarAngle: 0.2, maxPolarAngle: 1.25, minAzimuthAngle: -1.0, maxAzimuthAngle: 1.0 });
+  let lastInteract = -10;
+  controls.addEventListener('start', () => { lastInteract = clock.elapsedTime; });
+
+  const ray = new THREE.Raycaster();
+  const ptr = new THREE.Vector2();
+  let downAt = null;
+  const el = renderer.domElement;
+  el.addEventListener('pointerdown', (e) => { downAt = [e.clientX, e.clientY]; });
+  el.addEventListener('pointerup', (e) => {
+    if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 6) return;
+    const g = pick(e);
+    if (g) { g.userData.depth = 0.28; g.userData.onPress(); }
+  });
+  el.addEventListener('pointermove', (e) => { el.style.cursor = pick(e) ? 'pointer' : ''; });
+  function pick(e) {
+    const r = el.getBoundingClientRect();
+    ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ptr, camera);
+    const hits = ray.intersectObjects(clickable, false);
+    return hits.length ? hits[0].object.userData.group : null;
+  }
+
+  function resize() {
+    const w = host.clientWidth, h = host.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.fov = w / h < 1.15 ? 42 : 30;
+    camera.updateProjectionMatrix();
+  }
+  new ResizeObserver(resize).observe(host);
+  resize();
+
+  let visible = true;
+  new IntersectionObserver(([en]) => { visible = en.isIntersecting; }).observe(host);
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const clock = new THREE.Clock();
+  renderer.setAnimationLoop(() => {
+    const dt = Math.min(clock.getDelta(), 0.05);
+    if (!visible || document.hidden || html.dataset.edition !== '3d') return;
+    const t = clock.elapsedTime;
+    const still = calm.matches;
+    if (!still && t - lastInteract > 4) synth.rotation.y = Math.sin(t * 0.35) * 0.09;
+    clickable.forEach((m) => {
+      const g = m.userData.group;
+      g.userData.depth *= 0.82;
+      g.position.y = g.userData.restY - g.userData.depth;
+    });
+    if (!still) {
+      knobs.forEach((k, i) => { k.rotation.y = Math.sin(t * 0.5 + i) * 0.6; });
+      floaters.forEach((s) => {
+        const u = s.userData;
+        s.position.y = u.y + Math.sin(t * 0.6 + u.a * 3) * 0.5;
+        s.rotation.y += dt * u.spin;
+        s.rotation.x = Math.sin(t * 0.4 + u.a) * 0.4;
+      });
+    }
+    for (let i = bursts.length - 1; i >= 0; i--) {
+      const b = bursts[i];
+      b.position.add(b.userData.v);
+      b.userData.v.y -= 0.006;
+      b.rotation.z += 0.15;
+      b.userData.life -= dt * 0.8;
+      if (b.userData.life <= 0) { scene.remove(b); bursts.splice(i, 1); }
+    }
+    if (screenState.bounce > 0) {
+      screenState.bounce += dt * 14;
+      if (screenState.bounce > Math.PI * 4) screenState.bounce = 0;
+      paint3d();
+    }
+    controls.update();
+    renderer.render(scene, camera);
+  });
+}
+
+setEdition(html.dataset.edition || '3d', false);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(refreshScreen);
