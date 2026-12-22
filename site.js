@@ -22,38 +22,57 @@ const chatLog = document.getElementById('chatLog');
 const chatInput = document.getElementById('chatInput');
 const chatOpen = document.getElementById('chatOpen');
 const A = {
-  nasa: ['What did you do for NASA?', `i led a four-person NASA HUNCH team and owned all the electrical work on our mars trash ejector: wiring, soldering, sensors and every line of control code. NASA kept the prototype after our final design review in houston. <a href="${ROOT}work/mars-trash-ejector.html">the full story</a>`],
+  team: ['What would you bring to a team?', `i can take something from a wiring diagram to working code, then explain it clearly to people who weren’t in the room. on our NASA team i owned the electrical system and all of the code, and at OdysseyRe i taught 100+ engineers how transformers work.`],
+  nasa: ['What did you build for NASA?', `i led a four-person NASA HUNCH team and owned all the electrical work on our mars trash ejector: wiring, soldering, sensors and every line of control code. NASA kept the prototype after our final design review in houston. <a href="${ROOT}work/mars-trash-ejector.html">the full story</a>`],
+  interlock: ['How does the airlock keep the air in?', `the inner hatch has to be sealed before anything moves. a limit switch on it is checked every 10 ms, and if someone opens it mid-cycle, every motor stops until a person resets it by hand. <a href="${ROOT}work/mars-trash-ejector.html#eject3d">try it in 3D</a>`],
   synth: ['What’s the synth?', `a pocket chord synth i’m designing from scratch. hold a chord type, press one note, and the whole chord plays. <a href="${ROOT}work/synth.html">you can spin the CAD here</a>`],
-  signalscope: ['What’s SignalScope?', `a live map of parks on the air activations with band and solar conditions beside it. i’m a ham (KE2JDL), so i built the thing i wanted. <a href="${ROOT}work/signalscope.html">more here</a>`],
+  synthhard: ['What’s the hardest part of the synth?', 'pins. the ESP32 screen board leaves only a handful free, so i gave up the SD card and serial printing and moved every key and knob onto two I²C chips. one interrupt wakes the ESP32 when a knob turns.'],
+  signalscope: ['What’s SignalScope?', `a live map of parks on the air activations with band and solar conditions beside it. <a href="${ROOT}work/signalscope.html">more here</a>`],
+  ham: ['Why ham radio?', 'i hold a general class license, KE2JDL, and i’m part of W2SZ, RPI’s amateur radio club. SignalScope came out of wanting one place to see who’s activating a park right now and which bands are actually open.'],
   study: ['What do you study?', 'electrical, computer and systems engineering at RPI, class of 2030. it’s a dual major, electrical engineering plus computer and systems engineering, with minors in strategic communication and quantum computing. i finished my first semester with a 4.0.'],
-  poly: ['What do you do at the Poly?', 'i’m the composing editor at The Polytechnic, RPI’s student paper, so i lay out the pages. 8 tabloids so far. i also write a column called <i>Burden of Proof</i>.'],
-  debate: ['How did you do in debate?', 'i won the NY state title in varsity LD in 2025, and in december i won the novice NFA-LD division at the hampden-sydney invitational, my first college tournament.'],
+  why: ['Why engineering and debate?', 'i like building things and then explaining clearly why they matter. engineering is the first half. debate taught me the second.'],
+  newspaper: ['Why does this look like a newspaper?', 'i’m the composing editor of The Polytechnic, RPI’s student paper, so laying out pages is what i do every week. 8 tabloids so far. this site is my front page.'],
+  poly: ['What do you do at the Poly?', 'i’m the composing editor, so i lay out the pages, 8 tabloids so far. i also write <i>Burden of Proof</i>, a philosophy and policy column about who holds power and who gets to check it.'],
+  debate: ['How did you do in debate?', 'i won the NY state title in varsity LD in 2025, and in december i won the novice NFA-LD division at the hampden-sydney invitational, my first college tournament. i also coached 40+ debaters as captain.'],
   odyssey: ['What did you do at OdysseyRe?', 'i was an AI engineering intern in summer 2025. i evaluated internal AI prototypes with SQL and Python, pseudocoded two internal tools, and taught 100+ engineers how transformers work.'],
-  robotics: ['Have you led a team?', 'i captained FRC team 3624 (60+ people), raised $10,000 in grants and sponsorship, and founded women in STEMinar, which grew past 100 attendees.'],
-  internship: ['Are you looking for an internship?', 'yes! i’m looking for a summer 2027 engineering internship in hardware, embedded or software. email me at <a href="mailto:sachda2@rpi.edu">sachda2@rpi.edu</a>.'],
-  fun: ['What do you like outside class?', 'matcha, the color blue, page layout, records, and stars. mostly stars.'],
+  robotics: ['Have you led a team?', 'i captained FRC team 3624 (60+ people), raised $10,000 in grants and sponsorship, and founded women in STEMinar, which grew past 100 attendees. i also led our four-person NASA HUNCH team.'],
+  next: ['What are you working on now?', 'wiring the first prototype of the synth (hold maj, press C, hear a C major chord) and laying out the next issue of the Poly.'],
+  code: ['Where can I see your code?', 'on <a href="https://github.com/anyaasachdev">GitHub</a>. SignalScope is the newest thing there.'],
+  internship: ['Are you open to internships?', 'yes, for summer 2027, in hardware, embedded systems or software. email me at <a href="mailto:sachda2@rpi.edu">sachda2@rpi.edu</a>, or grab my <a href="' + ROOT + 'assets/anyaa-sachdev-resume.pdf">résumé</a>.'],
+  fun: ['Why all the stars?', 'stars are my thing. there’s one on the record label, and a few more hidden around the site.'],
   contact: ['How do I reach you?', 'email <a href="mailto:sachda2@rpi.edu">sachda2@rpi.edu</a>, or find me on <a href="https://www.linkedin.com/in/anyaasachdev/">LinkedIn</a> and <a href="https://github.com/anyaasachdev">GitHub</a>.'],
 };
 const FOLLOW = {
-  start: ['nasa', 'synth', 'internship'],
-  nasa: ['robotics', 'synth', 'internship'],
-  synth: ['nasa', 'signalscope', 'internship'],
-  signalscope: ['synth', 'study', 'contact'],
-  study: ['nasa', 'debate', 'internship'],
-  poly: ['debate', 'study', 'contact'],
-  debate: ['poly', 'study', 'contact'],
-  odyssey: ['nasa', 'study', 'internship'],
+  start: ['team', 'interlock', 'newspaper'],
+  team: ['nasa', 'robotics', 'internship'],
+  nasa: ['interlock', 'synth', 'team'],
+  interlock: ['nasa', 'synthhard', 'code'],
+  synth: ['synthhard', 'next', 'code'],
+  synthhard: ['interlock', 'signalscope', 'team'],
+  signalscope: ['ham', 'code', 'synth'],
+  ham: ['signalscope', 'fun', 'study'],
+  study: ['why', 'nasa', 'internship'],
+  why: ['debate', 'poly', 'team'],
+  newspaper: ['poly', 'why', 'fun'],
+  poly: ['newspaper', 'debate', 'contact'],
+  debate: ['why', 'poly', 'team'],
+  odyssey: ['team', 'study', 'internship'],
   robotics: ['nasa', 'debate', 'internship'],
-  internship: ['nasa', 'odyssey', 'contact'],
-  fun: ['synth', 'poly', 'contact'],
-  contact: ['nasa', 'synth', 'fun'],
+  next: ['synthhard', 'poly', 'internship'],
+  code: ['signalscope', 'synth', 'contact'],
+  internship: ['team', 'nasa', 'contact'],
+  fun: ['newspaper', 'ham', 'contact'],
+  contact: ['internship', 'team', 'fun'],
 };
-const ALL = ['nasa', 'synth', 'signalscope', 'study', 'debate', 'poly', 'odyssey', 'robotics', 'internship', 'fun', 'contact'];
+const ALL = Object.keys(A);
 const KEYS = [
-  ['nasa', /nasa|hunch|mars|trash|eject|airlock|houston/], ['synth', /synth|instrument|chord|esp32/], ['signalscope', /signal|pota|parks|map|radio|ham/],
-  ['odyssey', /odyssey|insurance|transformer|\bai\b/], ['internship', /intern|hire|hiring|job|summer|available|looking/], ['study', /study|major|degree|rpi|class|minor|gpa|grade/],
-  ['poly', /poly|newspaper|column|layout|composing|tabloid/], ['debate', /debate|\bld\b|lincoln|forum|nfa|champ/], ['robotics', /robot|frc|first|steminar|lead|captain/],
-  ['contact', /contact|email|reach|linkedin|github|resume|résumé/], ['fun', /fun|fact|like|favorite|hobby|star|record/],
+  ['interlock', /interlock|leak|hatch|\bair\b|safe/], ['synthhard', /(hard|difficult|challeng|problem).*synth|pins/], ['newspaper', /newspaper|look like|design of|why.*(site|page)/],
+  ['why', /why.*(engineer|debate)|both/], ['team', /bring|strength|why (should|would).*hire|hire you|good fit/], ['next', /working on|right now|next|current/],
+  ['code', /code|github|repo/], ['ham', /\bham\b|licen|w2sz|why radio/],
+  ['nasa', /nasa|hunch|mars|trash|eject|airlock|houston/], ['synth', /synth|instrument|chord|esp32/], ['signalscope', /signal|pota|parks|map|radio/],
+  ['odyssey', /odyssey|insurance|transformer|\bai\b/], ['internship', /intern|hiring|job|summer|available|looking|open to/], ['study', /study|major|degree|rpi|class|minor|gpa|grade/],
+  ['poly', /poly|column|layout|composing|tabloid/], ['debate', /debate|\bld\b|lincoln|forum|nfa|champ/], ['robotics', /robot|frc|first|steminar|lead|captain|team/],
+  ['contact', /contact|email|reach|linkedin|resume|résumé/], ['fun', /fun|fact|like|favorite|hobby|star|record/],
 ];
 const topicsEl = document.getElementById('chatTopics');
 function bubble(cls, content, rich) {
@@ -80,14 +99,14 @@ function chips(keys, label) {
     const m = document.createElement('button');
     m.type = 'button';
     m.className = 'more';
-    m.textContent = 'All questions';
-    m.addEventListener('click', () => chips(ALL, 'Everything I’ve written answers for'));
+    m.textContent = 'Every question';
+    m.addEventListener('click', () => chips(ALL, 'Every question so far'));
     topicsEl.appendChild(m);
   }
 }
 function answer(htmlText, next) {
   const t = bubble('in typing', '• • •');
-  setTimeout(() => { t.remove(); bubble('in', htmlText, true); chips(next, 'You could also ask'); }, calm() ? 0 : 450);
+  setTimeout(() => { t.remove(); bubble('in', htmlText, true); chips(next, 'Readers also asked'); }, calm() ? 0 : 450);
 }
 function ask(k, said) {
   bubble('out', said);
@@ -109,7 +128,7 @@ let greeted = false;
 function openChat() {
   chat.hidden = false;
   chatOpen.setAttribute('aria-expanded', 'true');
-  if (!greeted) { greeted = true; bubble('in', 'hi! i’m anyaa. type a question about my work, or start with one of these.'); chips(FOLLOW.start, 'Start here'); }
+  if (!greeted) { greeted = true; bubble('in note', 'type a question about my work and i’ll answer it, or start with one readers often ask.'); chips(FOLLOW.start, 'Readers often ask'); }
   chatInput.focus();
 }
 function closeChat() { chat.hidden = true; chatOpen.setAttribute('aria-expanded', 'false'); chatOpen.focus(); }
@@ -217,7 +236,7 @@ async function startRecord() {
   let THREE, RoomEnvironment, renderer;
   try { ({ THREE, RoomEnvironment } = await three()); renderer = makeRenderer(THREE, host); }
   catch (e) { console.error('3d failed', e && e.message); setView('flat', false); return; }
-  try { await Promise.all([document.fonts.load('800 54px Archivo'), document.fonts.load('italic 40px Newsreader'), document.fonts.load('600 24px Archivo')]); } catch (e) {}
+  try { await Promise.all([document.fonts.load('58px UnifrakturMaguntia'), document.fonts.load('italic 40px Newsreader'), document.fonts.load('600 24px Archivo')]); } catch (e) {}
 
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -280,8 +299,8 @@ async function startRecord() {
   l.fillStyle = '#f1ebdf'; l.beginPath(); l.arc(256, 256, 256, 0, Math.PI * 2); l.fill();
   l.strokeStyle = '#1f37c7'; l.lineWidth = 4; l.beginPath(); l.arc(256, 256, 232, 0, Math.PI * 2); l.stroke();
   l.fillStyle = '#1f37c7'; l.textAlign = 'center';
-  l.font = '800 40px Archivo, sans-serif'; l.fillText('ANYAA SACHDEV', 256, 178);
-  l.font = '600 22px Archivo, sans-serif'; l.fillText('SIDE A  ·  ISSUE NO. 3', 256, 338);
+  l.font = '58px UnifrakturMaguntia, serif'; l.fillText('Anyaa Sachdev', 256, 180);
+  l.font = '600 22px Archivo, sans-serif'; l.fillText('SIDE A  ·  VOL. 1, NO. 3', 256, 338);
   l.font = 'italic 40px Newsreader, serif'; l.fillText('things i made', 256, 388);
   l.fillStyle = '#f4bd2a'; l.strokeStyle = '#17181f'; l.lineWidth = 4;
   l.beginPath(); STAR.forEach(([a, r], i) => { const x = 256 + Math.sin(a) * r * 46, y = 256 - Math.cos(a) * r * 46 + 2; i ? l.lineTo(x, y) : l.moveTo(x, y); }); l.closePath(); l.fill(); l.stroke();
