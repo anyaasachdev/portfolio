@@ -31,7 +31,7 @@ const A = {
   synth: ['What’s the synth?', `a pocket chord synth i’m designing from scratch. hold a chord type, press one note, and the whole chord plays. <a href="${ROOT}work/synth.html">you can spin the CAD here</a>`],
   synthhard: ['What’s the hardest part of the synth?', 'pins. the ESP32 screen board leaves only a handful free, so i gave up the SD card and serial printing and moved every key and knob onto two I²C chips. one interrupt wakes the ESP32 when a knob turns.'],
   signalscope: ['What’s SignalScope?', `a live map of parks on the air activations with band and solar conditions beside it. <a href="${ROOT}work/signalscope.html">more here</a>`],
-  ham: ['Why ham radio?', 'i hold a general class license, KE2JDL, and i’m part of W2SZ, RPI’s amateur radio club. SignalScope came out of wanting one place to see who’s on the air right now and which bands are actually open.'],
+  ham: ['Why ham radio?', 'i got my technician license in september 2026 and my general in october, callsign KE2JDL, and i’m part of W2SZ, RPI’s amateur radio club. SignalScope came out of wanting one place to see who’s on the air right now and which bands are actually open.'],
   study: ['What do you study?', 'i’m double-majoring in electrical engineering and computer and systems engineering at RPI, with minors in strategic communication and quantum computing. i finished my first semester with a 4.0.'],
   why: ['Why engineering and debate?', 'honestly they feel like the same skill. a circuit has to work and an argument has to hold, and i like it when both survive someone poking at them.'],
   newspaper: ['Why does this look like a newspaper?', 'i’m the composing editor of The Polytechnic, RPI’s student paper, so i design the print paper. 8 issues so far. this site is laid out like one of my front pages.'],
@@ -60,7 +60,7 @@ const KEYS = [
   ['code', /code|github|repo/], ['ham', /\bham\b|licen|w2sz|why radio/],
   ['nasa', /nasa|hunch|mars|trash|eject|airlock|houston/], ['synth', /synth|instrument|chord|esp32/], ['signalscope', /signal|pota|parks|map|radio/],
   ['odyssey', /odyssey|insurance|transformer|\bai\b/], ['internship', /intern|hiring|job|summer|available|looking|open to/], ['study', /study|major|degree|rpi|class|minor|gpa|grade/],
-  ['poly', /poly|column|layout|composing|tabloid/], ['debate', /debate|\bld\b|lincoln|forum|nfa|champ/], ['robotics', /robot|frc|first|steminar|lead|captain|team/],
+  ['poly', /poly|column|layout|composing|tabloid/], ['debate', /debate|\bld\b|lincoln|forum|nfa|champ/], ['robotics', /robot|robotics|frc|first|steminar|lead|captain|team/],
   ['contact', /contact|email|reach|linkedin|resume|résumé/], ['fun', /fun|fact|favorite|hobby|star/],
 ];
 function line(cls, content, rich) {
@@ -89,19 +89,62 @@ function ask(k, said) {
   line('a', A[k][1], true);
   chips(FOLLOW[k] || FOLLOW.start);
 }
+/* typed questions: match to the closest question i wrote, so it never just says "i don't know" */
+const STOP = new Set('the a an and or but of to in on for with at by is are was were be do does did you your yours i me my it its that this what how why who when where can could would should will about tell any have has had from into than then them they there just so as'.split(' '));
+const words = (t) => t.toLowerCase().replace(/<[^>]+>/g, ' ').match(/[a-z0-9]+/g)?.filter((w) => w.length > 2 && !STOP.has(w)) || [];
+function lev(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, x) => [x]);
+  for (let y = 1; y <= b.length; y++) d[0][y] = y;
+  for (let x = 1; x <= a.length; x++) for (let y = 1; y <= b.length; y++)
+    d[x][y] = Math.min(d[x - 1][y] + 1, d[x][y - 1] + 1, d[x - 1][y - 1] + (a[x - 1] === b[y - 1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+function close(a, b) {
+  if (a === b) return true;
+  if (a.length >= 4 && b.length >= 4 && (a.startsWith(b) || b.startsWith(a))) return true;
+  if (Math.min(a.length, b.length) < 4) return false;
+  return lev(a, b) <= (Math.max(a.length, b.length) >= 8 ? 2 : 1);
+}
+const reWords = (re) => (re ? (re.source.match(/[a-z]{3,}/g) || []) : []);
+const INDEX = Object.keys(A).map((k) => { const re = (KEYS.find(([kk]) => kk === k) || [, null])[1]; return { k, q: words(A[k][0]).concat(reWords(re)), a: words(A[k][1]), re }; });
+function rank(text) {
+  const t = words(text), low = text.toLowerCase();
+  return INDEX.map(({ k, q, a, re }) => {
+    let s = re && re.test(low) ? 6 : 0;
+    t.forEach((w) => { if (q.some((x) => close(w, x))) s += 3; else if (a.some((x) => close(w, x))) s += 1; });
+    return { k, s };
+  }).filter((r) => r.s > 0).sort((x, y) => y.s - x.s);
+}
 if (chat) {
+  chatInput.addEventListener('input', () => {
+    const v = chatInput.value.trim();
+    if (v.length < 3) { chips(FOLLOW.start); return; }
+    const top = rank(v).slice(0, 3).map((r) => r.k);
+    if (top.length) {
+      topicsEl.innerHTML = '';
+      top.forEach((k) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'suggest'; b.textContent = A[k][0]; b.addEventListener('click', () => { chatInput.value = ''; ask(k, A[k][0]); }); topicsEl.appendChild(b); });
+    }
+  });
   document.getElementById('chatForm').addEventListener('submit', (e) => {
     e.preventDefault();
     const q = chatInput.value.trim();
     if (!q) return;
     chatInput.value = '';
     const low = q.toLowerCase();
-    const hit = KEYS.find(([, re]) => re.test(low));
-    if (hit) { ask(hit[0], q); return; }
+    if (/^(hi|hey|hello|yo)\b/.test(low)) { line('q', q); line('a', 'hi! ask me about my projects, robotics, debate or the Poly.', true); chips(FOLLOW.start); return; }
+    const r = rank(q);
+    if (r.length && r[0].s >= 3) {
+      asked.add(r[0].k);
+      line('q', q);
+      line('a note', 'closest one i wrote: ' + A[r[0].k][0].toLowerCase());
+      line('a', A[r[0].k][1], true);
+      chips(FOLLOW[r[0].k] || FOLLOW.start);
+      return;
+    }
     line('q', q);
-    if (/^(hi|hey|hello|yo)\b/.test(low)) line('a', 'hi! ask me about my projects, robotics, debate or the Poly.', true);
-    else line('a', 'i haven’t written an answer for that one yet. email me at <a href="mailto:sachda2@rpi.edu">sachda2@rpi.edu</a> and i’ll answer it myself.', true);
-    chips(FOLLOW.start);
+    const near = r.slice(0, 3).map((x) => x.k);
+    line('a', 'i didn’t write that one, but these are close. or email me at <a href="mailto:sachda2@rpi.edu">sachda2@rpi.edu</a> and i’ll answer it myself.', true);
+    chips(near.length ? near : FOLLOW.start);
   });
   let greeted = false;
   const openChat = () => {

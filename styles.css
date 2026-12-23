@@ -12,7 +12,7 @@
   --sage: #93b68f;
   --mustard: #f3c344;
   --aqua: #9fd3cb;
-  --flag: "UnifrakturMaguntia", "Old English Text MT", serif;
+  --flag: "Playfair Display", "Newsreader", Georgia, serif;
   --serif: "Newsreader", Georgia, serif;
   --sans: "Archivo", system-ui, sans-serif;
   --wrap: 1180px;
@@ -618,3 +618,8 @@ html[data-view="a11y"] .latest li, html[data-view="a11y"] .news-list li { displa
 html[data-view="a11y"] .hon-list li { display: list-item !important; }
 html[data-view="a11y"] .hon-list i, html[data-view="a11y"] .hon-list b, html[data-view="a11y"] .hon-list span { display: inline !important; }
 html[data-view="a11y"] .hon-list b::before, html[data-view="a11y"] .hon-list span::before { content: " · "; }
+
+/* readable nameplate */
+.nameplate { font-weight: 900; letter-spacing: -0.015em; font-size: clamp(3rem, 7.4vw, 5.2rem); }
+.site-head .mark { font-weight: 900; letter-spacing: -0.01em; font-size: 1.8rem; }
+@media (max-width: 680px) { .site-head .mark { font-size: 1.5rem; } }
