@@ -1,23 +1,122 @@
 // anyaa's portfolio
-// larger text, copy email, quick answers, photo viewer, and the two 3d models, which load only when asked
+// accessible view, ask me something, copy email, photo viewer, and the two 3d models, which load only when asked
 
 const html = document.documentElement;
 const ROOT = window.ROOT || '';
-const calm = () => html.dataset.text === 'large' || matchMedia('(prefers-reduced-motion: reduce)').matches;
+const calm = () => html.dataset.view === 'a11y' || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* ---------- larger text ---------- */
-const big = document.getElementById('bigText');
-function setText(v) {
-  html.dataset.text = v;
-  if (big) { big.setAttribute('aria-pressed', String(v === 'large')); }
+/* ---------- accessible view: bigger text, plain photos, underlined links, no motion ---------- */
+const a11yBtn = document.getElementById('a11yView');
+function setView(v) {
+  if (v === 'a11y') html.dataset.view = 'a11y'; else delete html.dataset.view;
+  if (a11yBtn) a11yBtn.setAttribute('aria-pressed', String(v === 'a11y'));
 }
-if (big) {
-  setText(html.dataset.text || 'normal');
-  big.addEventListener('click', () => {
-    const v = html.dataset.text === 'large' ? 'normal' : 'large';
-    setText(v);
-    try { localStorage.setItem('text', v); } catch (e) {}
+if (a11yBtn) {
+  setView(html.dataset.view === 'a11y' ? 'a11y' : 'normal');
+  a11yBtn.addEventListener('click', () => {
+    const v = html.dataset.view === 'a11y' ? 'normal' : 'a11y';
+    setView(v);
+    try { localStorage.setItem('view', v); } catch (e) {}
   });
+}
+
+/* ---------- ask me something: answers i wrote myself, matched to your question ---------- */
+const chat = document.getElementById('chat');
+const chatLog = document.getElementById('chatLog');
+const chatInput = document.getElementById('chatInput');
+const chatOpen = document.getElementById('chatOpen');
+const topicsEl = document.getElementById('chatTopics');
+const A = {
+  team: ['What would you bring to a team?', `i’ll own the boring parts. on our NASA team that meant every solder joint and a limit switch checked every 10 ms. and i can explain it afterward to people who weren’t in the room.`],
+  nasa: ['What did you build for NASA?', `my senior year i led a four-person NASA HUNCH team. sophia built the airlock’s chassis and i did all of its electronics: wiring, soldering, sensors and every line of control code. NASA kept the prototype after our final design review in houston. <a href="${ROOT}work/mars-trash-ejector.html">the full build</a>`],
+  interlock: ['How does the airlock keep the air in?', `the inner hatch has to be sealed before anything moves. a limit switch on it is checked every 10 ms, and if someone opens it mid-cycle, the servo and the stepper both stop. <a href="${ROOT}work/mars-trash-ejector.html">see the cycle</a>`],
+  synth: ['What’s the synth?', `a pocket chord synth i’m designing from scratch. hold a chord type, press one note, and the whole chord plays. <a href="${ROOT}work/synth.html">you can spin the CAD here</a>`],
+  synthhard: ['What’s the hardest part of the synth?', 'pins. the ESP32 screen board leaves only a handful free, so i gave up the SD card and serial printing and moved every key and knob onto two I²C chips. one interrupt wakes the ESP32 when a knob turns.'],
+  signalscope: ['What’s SignalScope?', `a live map of parks on the air activations with band and solar conditions beside it. <a href="${ROOT}work/signalscope.html">more here</a>`],
+  ham: ['Why ham radio?', 'i hold a general class license, KE2JDL, and i’m part of W2SZ, RPI’s amateur radio club. SignalScope came out of wanting one place to see who’s on the air right now and which bands are actually open.'],
+  study: ['What do you study?', 'i’m double-majoring in electrical engineering and computer and systems engineering at RPI, with minors in strategic communication and quantum computing. i finished my first semester with a 4.0.'],
+  why: ['Why engineering and debate?', 'honestly they feel like the same skill. a circuit has to work and an argument has to hold, and i like it when both survive someone poking at them.'],
+  newspaper: ['Why does this look like a newspaper?', 'i’m the composing editor of The Polytechnic, RPI’s student paper, so laying out pages is what i do every week. 8 tabloids so far. this site is my front page.'],
+  poly: ['What do you do at the Poly?', 'i’m the composing editor, so i lay out the pages, 8 tabloids so far. i also write <i>Burden of Proof</i>, a philosophy and policy column about who holds power and who gets to check it.'],
+  debate: ['How did you do in debate?', 'i won the NY state title in varsity LD in 2025, and in december i won the novice NFA-LD division at hampden-sydney, my first college tournament. i also coached 40+ debaters as captain.'],
+  odyssey: ['What did you do at OdysseyRe?', 'i was an AI engineering intern in summer 2025. i pseudocoded two internal AI tools, tested data flows in SQL and Python, presented the plan to the CIO, and taught 100+ IT and engineering staff how transformers work.'],
+  robotics: ['Have you led a team?', `i captained FRC team 3624, 60+ people, my senior year. i raised $10,000 for it and started women in STEMinar, which grew past 100 attendees. <a href="${ROOT}work/frc.html">the robotics page</a>`],
+  next: ['What are you working on now?', 'wiring the first prototype of the synth (hold major, press C, hear a C major chord) and laying out the next issue of the Poly.'],
+  code: ['Where can I see your code?', 'on <a href="https://github.com/anyaasachdev">GitHub</a>. SignalScope is the newest thing there.'],
+  internship: ['Are you open to internships?', `yes, for summer 2027, in hardware, embedded systems or software. email me at <a href="mailto:sachda2@rpi.edu">sachda2@rpi.edu</a>, or grab my <a href="${ROOT}assets/anyaa-sachdev-resume.pdf">résumé</a>.`],
+  fun: ['Why the star?', 'i love stars. the one next to my name is the only decoration i let myself keep.'],
+  contact: ['How do I reach you?', 'email <a href="mailto:sachda2@rpi.edu">sachda2@rpi.edu</a>, or find me on <a href="https://www.linkedin.com/in/anyaasachdev/">LinkedIn</a> and <a href="https://github.com/anyaasachdev">GitHub</a>.'],
+};
+const FOLLOW = {
+  start: ['nasa', 'team', 'newspaper'],
+  team: ['nasa', 'robotics', 'internship'], nasa: ['interlock', 'synth', 'team'], interlock: ['nasa', 'synthhard', 'code'],
+  synth: ['synthhard', 'next', 'code'], synthhard: ['interlock', 'signalscope', 'team'], signalscope: ['ham', 'code', 'synth'],
+  ham: ['signalscope', 'fun', 'study'], study: ['why', 'nasa', 'internship'], why: ['debate', 'poly', 'team'],
+  newspaper: ['poly', 'why', 'fun'], poly: ['newspaper', 'debate', 'contact'], debate: ['why', 'poly', 'team'],
+  odyssey: ['team', 'study', 'internship'], robotics: ['nasa', 'debate', 'internship'], next: ['synthhard', 'poly', 'internship'],
+  code: ['signalscope', 'synth', 'contact'], internship: ['team', 'nasa', 'contact'], fun: ['newspaper', 'ham', 'contact'], contact: ['internship', 'team', 'fun'],
+};
+const KEYS = [
+  ['interlock', /interlock|leak|hatch|\bair\b|safe/], ['synthhard', /(hard|difficult|challeng|problem).*synth|pins/], ['newspaper', /newspaper|look like|design of|why.*(site|page)/],
+  ['why', /why.*(engineer|debate)|both/], ['team', /bring|strength|why (should|would).*hire|hire you|good fit/], ['next', /working on|right now|next|current/],
+  ['code', /code|github|repo/], ['ham', /\bham\b|licen|w2sz|why radio/],
+  ['nasa', /nasa|hunch|mars|trash|eject|airlock|houston/], ['synth', /synth|instrument|chord|esp32/], ['signalscope', /signal|pota|parks|map|radio/],
+  ['odyssey', /odyssey|insurance|transformer|\bai\b/], ['internship', /intern|hiring|job|summer|available|looking|open to/], ['study', /study|major|degree|rpi|class|minor|gpa|grade/],
+  ['poly', /poly|column|layout|composing|tabloid/], ['debate', /debate|\bld\b|lincoln|forum|nfa|champ/], ['robotics', /robot|frc|first|steminar|lead|captain|team/],
+  ['contact', /contact|email|reach|linkedin|resume|résumé/], ['fun', /fun|fact|favorite|hobby|star/],
+];
+function line(cls, content, rich) {
+  const b = document.createElement('div');
+  b.className = 'msg ' + cls;
+  if (rich) b.innerHTML = content; else b.textContent = content;
+  chatLog.appendChild(b);
+  chatLog.scrollTop = chatLog.scrollHeight;
+}
+const asked = new Set();
+function chips(keys) {
+  topicsEl.innerHTML = '';
+  let pool = keys.filter((k) => !asked.has(k));
+  if (pool.length < 3) pool = pool.concat(Object.keys(A).filter((k) => !asked.has(k) && !pool.includes(k))).slice(0, 3);
+  pool.forEach((k) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = A[k][0];
+    b.addEventListener('click', () => ask(k, A[k][0]));
+    topicsEl.appendChild(b);
+  });
+}
+function ask(k, said) {
+  asked.add(k);
+  line('q', said);
+  line('a', A[k][1], true);
+  chips(FOLLOW[k] || FOLLOW.start);
+}
+if (chat) {
+  document.getElementById('chatForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const q = chatInput.value.trim();
+    if (!q) return;
+    chatInput.value = '';
+    const low = q.toLowerCase();
+    const hit = KEYS.find(([, re]) => re.test(low));
+    if (hit) { ask(hit[0], q); return; }
+    line('q', q);
+    if (/^(hi|hey|hello|yo)\b/.test(low)) line('a', 'hi! ask me about my projects, robotics, debate or the Poly.', true);
+    else line('a', 'i haven’t written an answer for that one yet. email me at <a href="mailto:sachda2@rpi.edu">sachda2@rpi.edu</a> and i’ll answer it myself.', true);
+    chips(FOLLOW.start);
+  });
+  let greeted = false;
+  const openChat = () => {
+    chat.hidden = false;
+    chatOpen.setAttribute('aria-expanded', 'true');
+    if (!greeted) { greeted = true; line('a note', 'answers i wrote ahead of time. pick a question or type your own.'); chips(FOLLOW.start); }
+    chatInput.focus();
+  };
+  const closeChat = () => { chat.hidden = true; chatOpen.setAttribute('aria-expanded', 'false'); chatOpen.focus(); };
+  chatOpen.addEventListener('click', () => (chat.hidden ? openChat() : closeChat()));
+  document.querySelectorAll('[data-open-chat]').forEach((b) => b.addEventListener('click', openChat));
+  document.getElementById('chatClose').addEventListener('click', closeChat);
+  chat.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeChat(); });
 }
 
 /* ---------- contact page ---------- */

@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400..700&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..500&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
-<script>try{if(localStorage.getItem('text')==='large')document.documentElement.dataset.text='large'}catch(e){}</script>
+<script>try{if(localStorage.getItem('view')==='a11y')document.documentElement.dataset.view='a11y'}catch(e){}</script>
 </head>
 <body class="about">
 <a class="skip" href="#main">Skip to content</a>
@@ -32,14 +32,14 @@
 <section class="about-top">
   <figure class="riso pink portrait dots"><img src="assets/img/portrait-riso-cut.webp" alt="Anyaa Sachdev" width="750" height="810"></figure>
   <div>
-    <h1>I build hardware and the code that runs it.</h1>
+    <h1>Hi, I’m Anyaa.</h1>
     <p class="lede">I’m a first-year at RPI double-majoring in Electrical Engineering and Computer and Systems Engineering, with minors in Strategic Communication and Quantum Computing, and a 4.0 after my first semester.</p>
-    <p>In high school I led the electrical work on a NASA HUNCH airlock and captained my robotics team. Debate taught me to explain why the things I build matter, and I still use that every day. I’m looking for a summer 2027 internship in hardware, embedded systems or software.</p>
+    <p>I wire things, then write the code that makes them move. In high school that meant the electronics on a NASA HUNCH airlock and captaining my robotics team. Four years of Lincoln-Douglas means I can’t hand you a circuit without arguing for it. I’m looking for a summer 2027 internship in hardware, embedded systems or software.</p>
   </div>
 </section>
 
 <section class="now" aria-labelledby="now-head">
-  <h2 class="sec" id="now-head">Right now</h2>
+  <h2 class="sec" id="now-head">Right now, December 2026</h2>
   <div class="now-grid">
     <div><h3>The Polytechnic</h3><p>Composing Editor of RPI’s student paper. I lay out the pages, 8 tabloids so far, and write <i>Burden of Proof</i>, a column on who holds power and who checks it. <a href="https://poly.rpi.edu/opinion/2026/11/distrust-is-not-a-reason-to-disappear">My first column</a>.</p></div>
     <div><h3>Debate</h3><p>New York State Lincoln-Douglas champion in 2025. In December I won the novice NFA-LD division at Hampden-Sydney, my first college tournament.</p></div>
@@ -50,7 +50,7 @@
 
 <section aria-labelledby="pics-head">
   <h2 class="sec" id="pics-head">Photos</h2>
-  <div class="strip"><div class="strip-row"><button type="button" class="pic riso pink" style="flex:1.390" data-cap="In the pits with my robotics team"><img src="assets/img/frc-arm-riso.webp" data-full="assets/img/frc-arm.webp" alt="Working on the robot’s arm in the pits" width="802" height="577" loading="lazy"><span class="pic-cap">In the pits with my robotics team</span></button><button type="button" class="pic riso pink" style="flex:2.110" data-cap="Women in STEMinar, which I founded"><img src="assets/img/steminar-riso.webp" data-full="assets/img/steminar.webp" alt="Speaking at Women in STEMinar" width="1169" height="554" loading="lazy"><span class="pic-cap">Women in STEMinar, which I founded</span></button><button type="button" class="pic riso pink" style="flex:0.825" data-cap="New York State champion, varsity LD"><img src="assets/img/vld-me-riso.webp" alt="Holding my New York State debate champion plaque" width="650" height="788" loading="lazy"><span class="pic-cap">New York State champion, varsity LD</span></button></div></div>
+  <div class="strip"><div class="strip-row"><button type="button" class="pic riso ink" style="flex:1.390" data-cap="In the pits with my robotics team"><img src="assets/img/frc-arm-riso.webp" data-full="assets/img/frc-arm.webp" alt="Working on the robot’s arm in the pits" width="802" height="577" loading="lazy"><span class="pic-cap">In the pits with my robotics team</span></button><button type="button" class="pic riso ink" style="flex:2.110" data-cap="Women in STEMinar, which I founded"><img src="assets/img/steminar-riso.webp" data-full="assets/img/steminar.webp" alt="Speaking at Women in STEMinar" width="1169" height="554" loading="lazy"><span class="pic-cap">Women in STEMinar, which I founded</span></button><button type="button" class="pic riso pink" style="flex:0.825" data-cap="New York State champion, varsity LD"><img src="assets/img/vld-me-riso.webp" alt="Holding my New York State debate champion plaque" width="650" height="788" loading="lazy"><span class="pic-cap">New York State champion, varsity LD</span></button></div></div>
 </section>
 
 <dialog class="lightbox" id="lightbox" aria-label="Photo">
@@ -62,8 +62,23 @@
 </main>
 <footer class="site-foot">
   <p><a href="mailto:sachda2@rpi.edu">sachda2@rpi.edu</a><a href="https://www.linkedin.com/in/anyaasachdev/">LinkedIn</a><a href="https://github.com/anyaasachdev">GitHub</a><a href="assets/anyaa-sachdev-resume.pdf">Résumé PDF</a></p>
-  <p>Troy, New York · KE2JDL <button type="button" id="bigText" aria-pressed="false">Larger text</button></p>
+  <p>Set in Newsreader and Archivo under a UnifrakturMaguntia flag, laid out like a Poly tabloid. <button type="button" id="a11yView" aria-pressed="false">Accessible view</button></p>
 </footer>
+
+<button type="button" class="ask-open" id="chatOpen" aria-expanded="false" aria-controls="chat">Ask me something</button>
+<section class="chat" id="chat" role="dialog" aria-labelledby="chatTitle" hidden>
+  <header>
+    <h2 id="chatTitle">Ask me something</h2>
+    <button type="button" class="chat-close" id="chatClose" aria-label="Close">×</button>
+  </header>
+  <div class="chat-log" id="chatLog" aria-live="polite"></div>
+  <div class="chat-topics" id="chatTopics" aria-label="Questions you can ask"></div>
+  <form class="chat-form" id="chatForm">
+    <label for="chatInput" class="sr-only">Type a question</label>
+    <input id="chatInput" autocomplete="off" placeholder="Or type your own">
+    <button type="submit">Ask</button>
+  </form>
+</section>
 <script>window.ROOT = './';</script>
 <script type="importmap">{ "imports": { "three": "./assets/vendor/three.module.min.js" } }</script>
 <script type="module" src="site.js"></script>

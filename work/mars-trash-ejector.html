@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mars trash ejector | Anyaa Sachdev</title>
-<meta name="description" content="An airlock that gets trash out of a crewed spacecraft without the cabin air going with it. I led a team of four, worked on the airlock with Sophia, and owned all of the electrical work and code. NASA kept our prototype.">
+<meta name="description" content="An airlock that gets trash out of a crewed spacecraft without the cabin air going with it. I led our team of four my senior year of high school. Sophia built the airlock’s chassis, and I did all of its electronics and code. NASA kept our prototype.">
 <meta name="theme-color" content="#f1ebdf">
 <meta property="og:title" content="Mars trash ejector | Anyaa Sachdev">
-<meta property="og:description" content="An airlock that gets trash out of a crewed spacecraft without the cabin air going with it. I led a team of four, worked on the airlock with Sophia, and owned all of the electrical work and code. NASA kept our prototype.">
+<meta property="og:description" content="An airlock that gets trash out of a crewed spacecraft without the cabin air going with it. I led our team of four my senior year of high school. Sophia built the airlock’s chassis, and I did all of its electronics and code. NASA kept our prototype.">
 <link rel="icon" href="../assets/star.svg" type="image/svg+xml">
 <link rel="manifest" href="../site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400..700&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..500&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../styles.css">
-<script>try{if(localStorage.getItem('text')==='large')document.documentElement.dataset.text='large'}catch(e){}</script>
+<script>try{if(localStorage.getItem('view')==='a11y')document.documentElement.dataset.view='a11y'}catch(e){}</script>
 </head>
 <body class="work">
 <a class="skip" href="#main">Skip to content</a>
@@ -34,11 +34,11 @@
   <header class="case-head">
     <p class="kicker">NASA HUNCH · Sept 2025 to April 2026</p>
     <h1>Mars trash ejector</h1>
-    <p class="lede">An airlock that gets trash out of a crewed spacecraft without the cabin air going with it. I led a team of four, worked on the airlock with Sophia, and owned all of the electrical work and code. NASA kept our prototype.</p>
-    <dl class="facts-bar"><div><dt>My role</dt><dd>Team lead, electrical lead, all control code</dd></div><div><dt>Built with</dt><dd>Arduino Nano, C++, stepper, servo, limit switch, OLED, NeoPixels</dd></div><div><dt>Result</dt><dd>Final Design Review in Houston, prototype kept by NASA</dd></div></dl>
+    <p class="lede">An airlock that gets trash out of a crewed spacecraft without the cabin air going with it. I led our team of four my senior year of high school. Sophia built the airlock’s chassis, and I did all of its electronics and code. NASA kept our prototype.</p>
+    <dl class="facts-bar"><div><dt>My role</dt><dd>Team lead, electrical lead, all control code</dd></div><div><dt>Built with</dt><dd>Arduino Nano, C++, stepper, servo, limit switch, OLED, NeoPixels</dd></div><div><dt>Result</dt><dd>NASA kept the prototype after the Final Design Review</dd></div></dl>
   </header>
   <figure class="hero-pic"><img src="../assets/img/wos/final-annotated.webp" alt="The final Mars trash ejector prototype, a blue 3D printed case, labeled: LED strip, electronics panel, OLED screen, button, crank for manual redundancy, ejection chamber, hinge, loading chamber, limit switch, barrel lock, servo and round external hatch" width="1440" height="834"><figcaption>The final prototype. Orange labels are parts inside the case.</figcaption></figure>
-  <div class="case-body"><section class="case-sec wide"><h2>Results</h2><ul class="plain results"><li><b>NASA kept the prototype</b> after the Final Design Review in Houston and may use the design.</li><li><b>3 NASA design reviews</b> (December, March, April) and 5 rounds of mentor feedback.</li><li><b>8 trials</b>, averaging 0.33 m of travel at 0.91 m/s.</li></ul></section><section class="case-sec"><h2>What I built</h2><p>I owned the airlock electronics end to end: the wiring, every solder joint, the sensors and all of the control code, running both subsystems from one Arduino Nano. One button press runs the whole cycle: depressurize, open the outer hatch, eject, close, repressurize.</p></section><section class="case-sec"><h2>The safety interlock</h2><p>A limit switch on the inner hatch has to read closed before a cycle can start. If it doesn’t, the LEDs go red and the screen says CLOSE HATCH. During a cycle I check it every 10 ms, and if the hatch opens, the abort stops the servo and the stepper at once.</p></section><section class="case-sec wide"><h2>One button, one cycle</h2><ol class="cycle-list">
+  <div class="case-body"><section class="case-sec"><h2>Results</h2><ul class="plain results"><li><b>NASA kept the prototype</b> after the Final Design Review in Houston and may use the design.</li><li><b>3 NASA design reviews</b> (December, March, April) and 5 rounds of mentor feedback.</li><li><b>8 test runs</b>, averaging 0.33 m of travel at 0.91 m/s.</li></ul></section><section class="case-sec"><h2>The team in Houston</h2><figure class="riso ink"><img src="../assets/img/fdr-riso.webp" alt="My NASA HUNCH team with a NASA astronaut in front of a rocket in Houston" width="1100" height="825"></figure></section><section class="case-sec"><h2>What I built</h2><p>I owned the airlock electronics end to end: the wiring, every solder joint, the sensors and all of the control code, running both subsystems from one Arduino Nano. One button press runs the whole cycle: depressurize, open the outer hatch, eject, close, repressurize.</p></section><section class="case-sec"><h2>The safety interlock</h2><p>A limit switch on the inner hatch has to read closed before a cycle can start. If it doesn’t, the LEDs go red and the screen says CLOSE HATCH. During a cycle I check it every 10 ms, and if the hatch opens, the abort stops the servo and the stepper at once.</p></section><section class="case-sec wide"><h2>The cycle</h2><ol class="cycle-list">
   <li><i style="--c:#2f6bff"></i><b>Ready</b> Load the trash, unlock the outer latch, close and bolt the inner hatch.</li>
   <li><i style="--c:#2bd7e6"></i><b>Check</b> The limit switch must read the inner hatch closed. If not, the button does nothing.</li>
   <li><i style="--c:#ff8a1f"></i><b>Depressurize</b> The chamber simulates letting its air out.</li>
@@ -48,7 +48,7 @@
   <li><i style="--c:#7ec8ff"></i><b>Repressurize</b> The chamber simulates refilling.</li>
   <li><i style="--c:#3ad16b"></i><b>Done</b> The screen says CYCLE COMPLETE, Safe to open.</li>
   <li><i style="--c:#ff2a1a"></i><b>Abort</b> If the inner hatch opens mid-cycle, everything stops, the LEDs flash red and the screen says ABORTED.</li>
-</ol><p class="cap">Each dot is the color the LED strip shows in that phase.</p><p><button type="button" class="btn alt" data-model="eject" aria-controls="ejModel">Open the 3D model</button></p>
+</ol><p class="cap">Each dot is the color our LED strip shows in that phase.</p><p><button type="button" class="btn alt" data-model="eject" aria-controls="ejModel">Open the 3D model</button></p>
 <div class="model" id="ejModel" hidden>
   <div class="ej-3d" id="eject3d" aria-hidden="true"></div>
   <div class="ej-ui">
@@ -58,7 +58,7 @@
   </div>
   <p class="cap">A simplified model I made from our photos and demo video, not the team’s CAD.</p>
   <p class="model-fail">The 3D model couldn’t load in this browser.</p>
-</div></section><section class="case-sec wide"><h2>Inside the case</h2><div class="strip"><div class="strip-row"><button type="button" class="pic plain" style="flex:0.677" data-cap="The electronics box: power, Nano and motor driver"><img src="../assets/img/wos/electronics-box.webp" alt="The electronics box with the power supply adapter, Arduino Nano and motor driver on permaboard" width="550" height="813" loading="lazy"><span class="pic-cap">The electronics box: power, Nano and motor driver</span></button><button type="button" class="pic plain" style="flex:1.621" data-cap="Every bundle taped and labeled by part"><img src="../assets/img/wos/wiring.webp" alt="Wiring under the case lid, taped and labeled Limit Switch, LED, Servo, OLED and Button" width="1396" height="861" loading="lazy"><span class="pic-cap">Every bundle taped and labeled by part</span></button></div><div class="strip-row"><button type="button" class="pic plain" style="flex:1.356" data-cap="The screen at the end of a cycle"><img src="../assets/img/wos/oled.webp" alt="The OLED reading CYCLE COMPLETE, Safe to open, next to the start button" width="884" height="652" loading="lazy"><span class="pic-cap">The screen at the end of a cycle</span></button><button type="button" class="pic plain" style="flex:2.647" data-cap="The limit switch that guards the inner hatch"><img src="../assets/img/wos/limit-switch.webp" alt="The limit switch mounted under the inner hatch" width="884" height="334" loading="lazy"><span class="pic-cap">The limit switch that guards the inner hatch</span></button></div></div></section><section class="case-sec wide"><h2>Decisions I made</h2><ul class="plain"><li><b>One reliable sensor over several finicky ones.</b> A single limit switch, pressed by the door, decides whether it’s safe to run.</li><li><b>One Arduino, not two.</b> Reviewers asked for fewer failure points, so I merged both subsystems onto one Nano.</li><li><b>Measured, not guessed.</b> I timed the servo by experiment: 560 ms to open the outer hatch, 610 ms to close it.</li><li><b>A separate 12 V supply</b> to handle the stepper’s current draw.</li><li><b>Built to be repaired.</b> The electronics sit on permaboard and unplug at header pins, so a part can be swapped without rewiring.</li></ul></section><section class="case-sec wide"><h2>Problems we hit</h2><ul class="plain"><li><b>Two subsystems, two teams.</b> The airlock and the ejector were built by different pairs, so the timing between them had to be worked out together. We tested each subsystem on its own before joining them.</li><li><b>Stopping everything at once.</b> An abort had to reach both the servo and the stepper, not just the motor that happened to be running.</li></ul></section><section class="case-sec wide"><h2>How it got here</h2><ol class="log">
+</div></section><section class="case-sec wide"><h2>Inside the case</h2><div class="strip"><div class="strip-row"><button type="button" class="pic plain" style="flex:0.677" data-cap="The electronics box: power, Nano and motor driver"><img src="../assets/img/wos/electronics-box.webp" alt="The electronics box with the power supply adapter, Arduino Nano and motor driver on permaboard" width="550" height="813" loading="lazy"><span class="pic-cap">The electronics box: power, Nano and motor driver</span></button><button type="button" class="pic plain" style="flex:1.621" data-cap="Every bundle taped and labeled by part"><img src="../assets/img/wos/wiring.webp" alt="Wiring under the case lid, taped and labeled Limit Switch, LED, Servo, OLED and Button" width="1396" height="861" loading="lazy"><span class="pic-cap">Every bundle taped and labeled by part</span></button></div><div class="strip-row"><button type="button" class="pic plain" style="flex:1.356" data-cap="The screen at the end of a cycle"><img src="../assets/img/wos/oled.webp" alt="The OLED reading CYCLE COMPLETE, Safe to open, next to the start button" width="884" height="652" loading="lazy"><span class="pic-cap">The screen at the end of a cycle</span></button><button type="button" class="pic plain" style="flex:2.647" data-cap="The limit switch that guards the inner hatch"><img src="../assets/img/wos/limit-switch.webp" alt="The limit switch mounted under the inner hatch" width="884" height="334" loading="lazy"><span class="pic-cap">The limit switch that guards the inner hatch</span></button></div></div></section><section class="case-sec wide"><h2>Decisions I made</h2><ul class="plain"><li>I trusted one limit switch, pressed directly by the door, to decide whether a cycle can run. One sensor I could rely on was better than several finicky ones.</li><li>Reviewers at our December review asked for fewer failure points, so I moved both subsystems onto a single Arduino Nano.</li><li>I timed the servo by hand until it was right: 560 ms to open the outer hatch and 610 ms to close it.</li><li>The stepper gets its own 12 V supply so its current draw doesn’t starve the rest of the board.</li><li>The electronics sit on permaboard and unplug at header pins, so a broken part can be swapped without rewiring anything.</li></ul></section><section class="case-sec wide"><h2>Problems we hit</h2><ul class="plain"><li><b>Two subsystems, two teams.</b> The airlock and the ejector were built by different pairs, so the timing between them had to be worked out together. We tested each subsystem on its own before joining them.</li><li><b>Stopping everything at once.</b> An abort had to reach both the servo and the stepper, not just the motor that happened to be running.</li></ul></section><section class="case-sec wide"><h2>How it got here</h2><ol class="log">
   <li><b>Sept 2025</b> Team formed. Sophia and I took the airlock.</li>
   <li><b>Nov 2025</b> First working prototype on VEX and Arduino.</li>
   <li><b>Dec 2025</b> Preliminary review: add redundancy, use one Arduino.</li>
@@ -76,8 +76,23 @@
 </main>
 <footer class="site-foot">
   <p><a href="mailto:sachda2@rpi.edu">sachda2@rpi.edu</a><a href="https://www.linkedin.com/in/anyaasachdev/">LinkedIn</a><a href="https://github.com/anyaasachdev">GitHub</a><a href="../assets/anyaa-sachdev-resume.pdf">Résumé PDF</a></p>
-  <p>Troy, New York · KE2JDL <button type="button" id="bigText" aria-pressed="false">Larger text</button></p>
+  <p>Set in Newsreader and Archivo under a UnifrakturMaguntia flag, laid out like a Poly tabloid. <button type="button" id="a11yView" aria-pressed="false">Accessible view</button></p>
 </footer>
+
+<button type="button" class="ask-open" id="chatOpen" aria-expanded="false" aria-controls="chat">Ask me something</button>
+<section class="chat" id="chat" role="dialog" aria-labelledby="chatTitle" hidden>
+  <header>
+    <h2 id="chatTitle">Ask me something</h2>
+    <button type="button" class="chat-close" id="chatClose" aria-label="Close">×</button>
+  </header>
+  <div class="chat-log" id="chatLog" aria-live="polite"></div>
+  <div class="chat-topics" id="chatTopics" aria-label="Questions you can ask"></div>
+  <form class="chat-form" id="chatForm">
+    <label for="chatInput" class="sr-only">Type a question</label>
+    <input id="chatInput" autocomplete="off" placeholder="Or type your own">
+    <button type="submit">Ask</button>
+  </form>
+</section>
 <script>window.ROOT = '../';</script>
 <script type="importmap">{ "imports": { "three": "../assets/vendor/three.module.min.js" } }</script>
 <script type="module" src="../site.js"></script>

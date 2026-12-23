@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400..700&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..500&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
-<script>try{if(localStorage.getItem('text')==='large')document.documentElement.dataset.text='large'}catch(e){}</script>
+<script>try{if(localStorage.getItem('view')==='a11y')document.documentElement.dataset.view='a11y'}catch(e){}</script>
 </head>
 <body class="contact">
 <a class="skip" href="#main">Skip to content</a>
@@ -44,20 +44,32 @@
     </ul>
     <p class="signoff">73, Anyaa · KE2JDL</p>
   </div>
-  <div class="qa">
-    <h2 class="sec">Quick answers</h2>
-<details><summary>What kind of internship are you looking for?</summary><p>Summer 2027, in hardware, embedded systems or software. I like work where I can touch the hardware and write the code that runs it.</p></details>
-<details><summary>What’s the project you’re proudest of?</summary><p>The NASA HUNCH airlock. I owned every wire and line of code, and NASA kept the prototype. <a href="work/mars-trash-ejector.html">See the build</a>.</p></details>
-<details><summary>What tools do you know?</summary><p>C++ and Arduino, Python, JavaScript and SQL, ESP32, soldering and circuit design, and CAD in OpenSCAD and Onshape. The full list is on my <a href="resume.html#skills">résumé</a>.</p></details>
-<details><summary>What are you working on right now?</summary><p>A pocket chord synth on an ESP32, and laying out <i>The Polytechnic</i> every week.</p></details>
+  <div class="contact-side">
+    <figure class="riso pink"><img src="assets/img/frc-me-riso.webp" alt="Speaking at a microphone at a robotics competition" width="380" height="285"></figure>
+    <p class="quick">Quick question? <button type="button" class="linkish" data-open-chat>Ask me something</button></p>
   </div>
 </section>
 
 </main>
 <footer class="site-foot">
   <p><a href="mailto:sachda2@rpi.edu">sachda2@rpi.edu</a><a href="https://www.linkedin.com/in/anyaasachdev/">LinkedIn</a><a href="https://github.com/anyaasachdev">GitHub</a><a href="assets/anyaa-sachdev-resume.pdf">Résumé PDF</a></p>
-  <p>Troy, New York · KE2JDL <button type="button" id="bigText" aria-pressed="false">Larger text</button></p>
+  <p>Set in Newsreader and Archivo under a UnifrakturMaguntia flag, laid out like a Poly tabloid. <button type="button" id="a11yView" aria-pressed="false">Accessible view</button></p>
 </footer>
+
+<button type="button" class="ask-open" id="chatOpen" aria-expanded="false" aria-controls="chat">Ask me something</button>
+<section class="chat" id="chat" role="dialog" aria-labelledby="chatTitle" hidden>
+  <header>
+    <h2 id="chatTitle">Ask me something</h2>
+    <button type="button" class="chat-close" id="chatClose" aria-label="Close">×</button>
+  </header>
+  <div class="chat-log" id="chatLog" aria-live="polite"></div>
+  <div class="chat-topics" id="chatTopics" aria-label="Questions you can ask"></div>
+  <form class="chat-form" id="chatForm">
+    <label for="chatInput" class="sr-only">Type a question</label>
+    <input id="chatInput" autocomplete="off" placeholder="Or type your own">
+    <button type="submit">Ask</button>
+  </form>
+</section>
 <script>window.ROOT = './';</script>
 <script type="importmap">{ "imports": { "three": "./assets/vendor/three.module.min.js" } }</script>
 <script type="module" src="site.js"></script>

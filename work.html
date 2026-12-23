@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400..700&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..500&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
-<script>try{if(localStorage.getItem('text')==='large')document.documentElement.dataset.text='large'}catch(e){}</script>
+<script>try{if(localStorage.getItem('view')==='a11y')document.documentElement.dataset.view='a11y'}catch(e){}</script>
 </head>
 <body class="work">
 <a class="skip" href="#main">Skip to content</a>
@@ -31,15 +31,15 @@
 
 <header class="page-head">
   <h1>Work</h1>
-  <p class="lede">Hardware I’ve wired, code I’ve written, and the teams I ran along the way.</p>
+  <p class="lede">Things I’ve built, and a few teams I’ve run.</p>
 </header>
 <section aria-labelledby="built"><h2 class="sec" id="built">Built</h2>
 <div class="cards">
-<article class="card"><a class="card-pic cover" href="work/mars-trash-ejector.html" tabindex="-1" aria-hidden="true"><img src="assets/img/wos/wiring.webp" alt="" width="1396" height="861" loading="lazy"></a><p class="kicker">NASA HUNCH · team and electrical lead</p><h2><a href="work/mars-trash-ejector.html">Mars trash ejector</a></h2><p>A trash airlock for a crewed spacecraft. I owned the electronics and code. NASA kept the prototype.</p></article><article class="card"><a class="card-pic cover" href="work/frc.html" tabindex="-1" aria-hidden="true"><img src="assets/img/frc-robot-43.webp" alt="" width="560" height="420" loading="lazy"></a><p class="kicker">Robotics · captain</p><h2><a href="work/frc.html">FRC Team 3624</a></h2><p>Led a 60+ person team, raised $10,000 and started an outreach event another team copied.</p></article><article class="card"><a class="card-pic cover" href="work/synth.html" tabindex="-1" aria-hidden="true"><img src="assets/img/synth-render.webp" alt="" width="1200" height="750" loading="lazy"></a><p class="kicker">Hardware · in progress</p><h2><a href="work/synth.html">Pocket chord synth</a></h2><p>An ESP32 chord instrument with a case generated and collision-checked in Python.</p></article><article class="card"><a class="card-pic tile" href="work/signalscope.html" tabindex="-1" aria-hidden="true"><span class="type-tile big">73<small>“best regards” in ham radio</small></span></a><p class="kicker">Software · 2026</p><h2><a href="work/signalscope.html">SignalScope</a></h2><p>A live Parks on the Air map with NOAA solar data and a model that predicts which ham bands are open.</p></article>
+<article class="card"><a class="card-pic cover" href="work/mars-trash-ejector.html" tabindex="-1" aria-hidden="true"><img src="assets/img/wos/wiring.webp" alt="" width="1396" height="861" loading="lazy"></a><p class="kicker">NASA HUNCH · team and electrical lead</p><h2><a href="work/mars-trash-ejector.html">Mars trash ejector</a></h2><p>A trash airlock for a crewed spacecraft. I owned the electronics and code. NASA kept the prototype.</p></article><article class="card"><a class="card-pic cover" href="work/frc.html" tabindex="-1" aria-hidden="true"><img src="assets/img/frc-robot-43.webp" alt="" width="560" height="420" loading="lazy"></a><p class="kicker">Robotics · captain</p><h2><a href="work/frc.html">FRC Team 3624</a></h2><p>Captain my senior year. Our 2026 robot is on the page, with the pits and the stage.</p></article><article class="card"><a class="card-pic cover" href="work/synth.html" tabindex="-1" aria-hidden="true"><img src="assets/img/synth-render.webp" alt="" width="1200" height="750" loading="lazy"></a><p class="kicker">Hardware · in progress</p><h2><a href="work/synth.html">Pocket chord synth</a></h2><p>An ESP32 chord instrument with a case generated and collision-checked in Python.</p></article><article class="card text-only"><p class="kicker">Software · 2026</p><h2><a href="work/signalscope.html">SignalScope</a></h2><p>A live Parks on the Air map with NOAA solar data and a model that predicts which ham bands are open.</p></article>
 </div></section>
 <section aria-labelledby="led"><h2 class="sec" id="led">Beyond the bench</h2>
 <ul class="led">
-<li><a href="resume.html#experience"><b>OdysseyRe</b><span>AI engineering intern, summer 2025</span></a><p>Designed two internal AI tools, tested data flows in SQL and Python, presented to the CIO.</p></li>
+<li><a href="resume.html#experience"><b>OdysseyRe</b><span>AI engineering intern, summer 2025</span></a><p>Pseudocoded two internal AI tools, tested data flows in SQL and Python, and presented the plan to the CIO.</p></li>
 <li><a href="about.html"><b>The Polytechnic</b><span>Composing Editor, RPI’s student paper</span></a><p>Lay out the paper. 8 tabloids so far, plus my column, Burden of Proof.</p></li>
 <li><a href="about.html"><b>Speech and debate</b><span>Varsity captain, now RPI debate</span></a><p>New York State LD champion in 2025, college NFA-LD novice title in 2026, coached 40+ debaters.</p></li>
 <li><a href="resume.html#leadership"><b>Healing with Music</b><span>Community liaison</span></a><p>Played clarinet, piano and guitar at 12+ hospitals and senior centers.</p></li>
@@ -48,8 +48,23 @@
 </main>
 <footer class="site-foot">
   <p><a href="mailto:sachda2@rpi.edu">sachda2@rpi.edu</a><a href="https://www.linkedin.com/in/anyaasachdev/">LinkedIn</a><a href="https://github.com/anyaasachdev">GitHub</a><a href="assets/anyaa-sachdev-resume.pdf">Résumé PDF</a></p>
-  <p>Troy, New York · KE2JDL <button type="button" id="bigText" aria-pressed="false">Larger text</button></p>
+  <p>Set in Newsreader and Archivo under a UnifrakturMaguntia flag, laid out like a Poly tabloid. <button type="button" id="a11yView" aria-pressed="false">Accessible view</button></p>
 </footer>
+
+<button type="button" class="ask-open" id="chatOpen" aria-expanded="false" aria-controls="chat">Ask me something</button>
+<section class="chat" id="chat" role="dialog" aria-labelledby="chatTitle" hidden>
+  <header>
+    <h2 id="chatTitle">Ask me something</h2>
+    <button type="button" class="chat-close" id="chatClose" aria-label="Close">×</button>
+  </header>
+  <div class="chat-log" id="chatLog" aria-live="polite"></div>
+  <div class="chat-topics" id="chatTopics" aria-label="Questions you can ask"></div>
+  <form class="chat-form" id="chatForm">
+    <label for="chatInput" class="sr-only">Type a question</label>
+    <input id="chatInput" autocomplete="off" placeholder="Or type your own">
+    <button type="submit">Ask</button>
+  </form>
+</section>
 <script>window.ROOT = './';</script>
 <script type="importmap">{ "imports": { "three": "./assets/vendor/three.module.min.js" } }</script>
 <script type="module" src="site.js"></script>

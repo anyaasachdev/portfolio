@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400..700&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..500&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
-<script>try{if(localStorage.getItem('text')==='large')document.documentElement.dataset.text='large'}catch(e){}</script>
+<script>try{if(localStorage.getItem('view')==='a11y')document.documentElement.dataset.view='a11y'}catch(e){}</script>
 </head>
 <body class="home">
 <a class="skip" href="#main">Skip to content</a>
@@ -31,32 +31,31 @@
 
 <header class="flag">
   <h1 class="nameplate">Anyaa Sachdev<svg class="star" viewBox="0 0 60 60" aria-hidden="true"><path d="M30 2 C 32 22, 38 28, 58 30 C 38 32, 32 38, 30 58 C 28 38, 22 32, 2 30 C 22 28, 28 22, 30 2Z"/></svg></h1>
-  <p class="dateline"><span>Electrical, Computer and Systems Engineering at RPI</span><span>4.0 GPA</span><span>Open to summer 2027 internships in hardware, embedded systems and software</span></p>
-  <p class="cta"><a class="btn" href="assets/anyaa-sachdev-resume.pdf">Résumé (PDF)</a><a class="btn alt" href="contact.html">Email me</a></p>
+  <p class="motto">I wire things, then write the code that makes them move.</p>
+  <p class="dateline"><span>Electrical and Computer Systems Engineering, RPI · 4.0</span><span>Looking for a summer 2027 internship in hardware, embedded or software</span><span class="dl-links"><a href="assets/anyaa-sachdev-resume.pdf">Résumé (PDF)</a><a href="mailto:sachda2@rpi.edu">Email</a></span></p>
 </header>
 
 <div class="front">
   <article class="lead">
-    <p class="kicker">NASA HUNCH, 2025 to 2026</p>
+    <p class="kicker">NASA HUNCH · senior year of high school</p>
     <h2><a href="work/mars-trash-ejector.html">NASA kept the airlock I wired</a></h2>
-    <p class="deck">I led a four-person team to NASA’s Final Design Review in Houston with a working trash airlock for a crewed spacecraft. Every wire, sensor and line of control code was mine.</p>
-    <a class="lead-pic" href="work/mars-trash-ejector.html" tabindex="-1" aria-hidden="true"><figure class="riso pink dots"><img src="assets/img/fdr-riso.webp" alt="" width="1100" height="825"></figure><svg class="me-mark" viewBox="0 0 120 90" aria-hidden="true"><text x="2" y="26">me</text><path d="M40 22 C 62 20, 82 34, 96 62" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M84 58 L97 66 L100 51" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-    <p class="facts"><span>3 NASA design reviews</span><span>10 ms safety interlock</span><span>Prototype kept by NASA</span></p>
+    <p class="deck">I led our team of four to NASA’s Final Design Review in Houston with a working trash airlock for a crewed spacecraft. Sophia built the airlock’s chassis; I did all of its electronics and code, including a hatch interlock checked every 10 ms.</p>
+    <a class="lead-pic" href="work/mars-trash-ejector.html" tabindex="-1" aria-hidden="true"><figure class="riso ink dots"><img src="assets/img/fdr-riso.webp" alt="" width="1100" height="825"></figure><svg class="me-mark" viewBox="0 0 120 90" aria-hidden="true"><text x="2" y="26">me</text><path d="M40 22 C 62 20, 82 34, 96 62" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M84 58 L97 66 L100 51" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><img class="cutout" src="assets/img/wos/prototype-cutout.webp" alt="" width="900" height="642"></a>
+    <p class="cap lead-cap">Our team in Houston (that’s me), and an earlier build with my electronics board on top.</p>
     <p><a class="more" href="work/mars-trash-ejector.html">See the build</a></p>
   </article>
 
   <div class="stories">
     <article class="story">
-      <a class="thumb riso aqua" href="work/frc.html" tabindex="-1" aria-hidden="true"><img src="assets/img/frc-me-riso.webp" alt="" width="380" height="285"></a>
-      <div><p class="kicker">Robotics</p><h3><a href="work/frc.html">Captain of a 60-person FRC team</a></h3><p>Raised $10,000, founded Women in STEMinar and was a FIRST Dean’s List semifinalist.</p></div>
+      <a class="thumb riso ink" href="work/frc.html" tabindex="-1" aria-hidden="true"><img src="assets/img/frc-arm-riso.webp" alt="" width="802" height="577"></a>
+      <div><p class="kicker">Robotics</p><h3><a href="work/frc.html">Captain of FRC Team 3624</a></h3><p>I ran a 60-person robotics team my senior year and started an event for girls in STEM that another team copied.</p></div>
     </article>
-    <article class="story">
-      <a class="thumb tile" href="resume.html#experience" tabindex="-1" aria-hidden="true"><span class="type-tile">AI</span></a>
-      <div><p class="kicker">Industry</p><h3><a href="resume.html#experience">AI intern at OdysseyRe</a></h3><p>Chosen over college and grad applicants. I designed two internal AI tools and presented to the CIO and 100+ staff.</p></div>
+    <article class="story text-only">
+      <div><p class="kicker">Industry</p><h3><a href="resume.html#experience">AI intern at OdysseyRe</a></h3><p>The summer before college I pseudocoded two internal AI tools for a reinsurance company and presented the plan to its CIO.</p></div>
     </article>
     <article class="story">
       <a class="thumb riso pink contain" href="work/synth.html" tabindex="-1" aria-hidden="true"><img src="assets/img/synth-cutout.webp" alt="" width="1200" height="643"></a>
-      <div><p class="kicker">Hardware, in progress</p><h3><a href="work/synth.html">A pocket chord synth</a></h3><p>An ESP32 chord instrument I’m designing from the pins up. A Python script checks every case part for collisions before I print.</p></div>
+      <div><p class="kicker">Hardware, in progress</p><h3><a href="work/synth.html">A pocket chord synth</a></h3><p>An ESP32 chord instrument I’m designing now. The pins ran out before the ideas did.</p></div>
     </article>
     <p class="also">Also: New York State champion in varsity Lincoln-Douglas debate, Composing Editor of <i>The Polytechnic</i>, and FCC licensed as KE2JDL.</p>
   </div>
@@ -65,8 +64,23 @@
 </main>
 <footer class="site-foot">
   <p><a href="mailto:sachda2@rpi.edu">sachda2@rpi.edu</a><a href="https://www.linkedin.com/in/anyaasachdev/">LinkedIn</a><a href="https://github.com/anyaasachdev">GitHub</a><a href="assets/anyaa-sachdev-resume.pdf">Résumé PDF</a></p>
-  <p>Troy, New York · KE2JDL <button type="button" id="bigText" aria-pressed="false">Larger text</button></p>
+  <p>Set in Newsreader and Archivo under a UnifrakturMaguntia flag, laid out like a Poly tabloid. <button type="button" id="a11yView" aria-pressed="false">Accessible view</button></p>
 </footer>
+
+<button type="button" class="ask-open" id="chatOpen" aria-expanded="false" aria-controls="chat">Ask me something</button>
+<section class="chat" id="chat" role="dialog" aria-labelledby="chatTitle" hidden>
+  <header>
+    <h2 id="chatTitle">Ask me something</h2>
+    <button type="button" class="chat-close" id="chatClose" aria-label="Close">×</button>
+  </header>
+  <div class="chat-log" id="chatLog" aria-live="polite"></div>
+  <div class="chat-topics" id="chatTopics" aria-label="Questions you can ask"></div>
+  <form class="chat-form" id="chatForm">
+    <label for="chatInput" class="sr-only">Type a question</label>
+    <input id="chatInput" autocomplete="off" placeholder="Or type your own">
+    <button type="submit">Ask</button>
+  </form>
+</section>
 <script>window.ROOT = './';</script>
 <script type="importmap">{ "imports": { "three": "./assets/vendor/three.module.min.js" } }</script>
 <script type="module" src="site.js"></script>

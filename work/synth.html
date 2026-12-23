@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pocket chord synth | Anyaa Sachdev</title>
-<meta name="description" content="A chord instrument small enough to carry anywhere. Hold a chord type, press one note, and the whole chord plays. I’m designing it the way an engineer should: requirements, block diagram, parts, schematic, then the case.">
+<meta name="description" content="A chord instrument small enough to carry anywhere. Hold a chord type, press one note, and the whole chord plays. Requirements first, case last.">
 <meta name="theme-color" content="#f1ebdf">
 <meta property="og:title" content="Pocket chord synth | Anyaa Sachdev">
-<meta property="og:description" content="A chord instrument small enough to carry anywhere. Hold a chord type, press one note, and the whole chord plays. I’m designing it the way an engineer should: requirements, block diagram, parts, schematic, then the case.">
+<meta property="og:description" content="A chord instrument small enough to carry anywhere. Hold a chord type, press one note, and the whole chord plays. Requirements first, case last.">
 <link rel="icon" href="../assets/star.svg" type="image/svg+xml">
 <link rel="manifest" href="../site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400..700&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..500&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../styles.css">
-<script>try{if(localStorage.getItem('text')==='large')document.documentElement.dataset.text='large'}catch(e){}</script>
+<script>try{if(localStorage.getItem('view')==='a11y')document.documentElement.dataset.view='a11y'}catch(e){}</script>
 </head>
 <body class="work">
 <a class="skip" href="#main">Skip to content</a>
@@ -34,7 +34,7 @@
   <header class="case-head">
     <p class="kicker">Hardware · in progress</p>
     <h1>Pocket chord synth</h1>
-    <p class="lede">A chord instrument small enough to carry anywhere. Hold a chord type, press one note, and the whole chord plays. I’m designing it the way an engineer should: requirements, block diagram, parts, schematic, then the case.</p>
+    <p class="lede">A chord instrument small enough to carry anywhere. Hold a chord type, press one note, and the whole chord plays. Requirements first, case last.</p>
     <dl class="facts-bar"><div><dt>Role</dt><dd>Designer and builder</dd></div><div><dt>Built with</dt><dd>ESP32, I²S audio, I²C, OpenSCAD, Python</dd></div><div><dt>Status</dt><dd>Case and wiring designed, first prototype next</dd></div></dl>
   </header>
   <figure class="hero-pic"><img src="../assets/img/synth-render.webp" alt="CAD render of the synth: a 218 by 120 mm case with a screen, six chord buttons, seven white keys, five black keys and four knobs" width="1200" height="750"><figcaption>The real case model, the same file I’ll print. 218 × 120 × 28 mm.</figcaption></figure>
@@ -46,8 +46,23 @@
 </main>
 <footer class="site-foot">
   <p><a href="mailto:sachda2@rpi.edu">sachda2@rpi.edu</a><a href="https://www.linkedin.com/in/anyaasachdev/">LinkedIn</a><a href="https://github.com/anyaasachdev">GitHub</a><a href="../assets/anyaa-sachdev-resume.pdf">Résumé PDF</a></p>
-  <p>Troy, New York · KE2JDL <button type="button" id="bigText" aria-pressed="false">Larger text</button></p>
+  <p>Set in Newsreader and Archivo under a UnifrakturMaguntia flag, laid out like a Poly tabloid. <button type="button" id="a11yView" aria-pressed="false">Accessible view</button></p>
 </footer>
+
+<button type="button" class="ask-open" id="chatOpen" aria-expanded="false" aria-controls="chat">Ask me something</button>
+<section class="chat" id="chat" role="dialog" aria-labelledby="chatTitle" hidden>
+  <header>
+    <h2 id="chatTitle">Ask me something</h2>
+    <button type="button" class="chat-close" id="chatClose" aria-label="Close">×</button>
+  </header>
+  <div class="chat-log" id="chatLog" aria-live="polite"></div>
+  <div class="chat-topics" id="chatTopics" aria-label="Questions you can ask"></div>
+  <form class="chat-form" id="chatForm">
+    <label for="chatInput" class="sr-only">Type a question</label>
+    <input id="chatInput" autocomplete="off" placeholder="Or type your own">
+    <button type="submit">Ask</button>
+  </form>
+</section>
 <script>window.ROOT = '../';</script>
 <script type="importmap">{ "imports": { "three": "../assets/vendor/three.module.min.js" } }</script>
 <script type="module" src="../site.js"></script>
