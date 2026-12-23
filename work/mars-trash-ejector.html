@@ -35,17 +35,17 @@
     <p class="kicker">NASA HUNCH · Sept 2025 to April 2026</p>
     <h1>Mars trash ejector</h1>
     <p class="lede">An airlock that gets trash out of a crewed spacecraft without the cabin air going with it. I led our team of four my senior year of high school. Sophia built the airlock’s chassis, and I did all of its electronics and code. NASA kept our prototype.</p>
-    <dl class="facts-bar"><div><dt>My role</dt><dd>Team lead, electrical lead, all control code</dd></div><div><dt>Built with</dt><dd>Arduino Nano, C++, stepper, servo, limit switch, OLED, NeoPixels</dd></div><div><dt>Result</dt><dd>NASA kept the prototype after the Final Design Review</dd></div></dl>
+    <dl class="facts-bar"><div><dt>My role</dt><dd>Team lead, electrical lead, all control code</dd></div><div><dt>Built with</dt><dd>Arduino Nano, C++, servo, limit switch, VL53L1X distance sensor, OLED, NeoPixels</dd></div><div><dt>Result</dt><dd>NASA kept the prototype after the Final Design Review</dd></div></dl>
   </header>
   <figure class="hero-pic"><img src="../assets/img/wos/final-annotated.webp" alt="The final Mars trash ejector prototype, a blue 3D printed case, labeled: LED strip, electronics panel, OLED screen, button, crank for manual redundancy, ejection chamber, hinge, loading chamber, limit switch, barrel lock, servo and round external hatch" width="1440" height="834"><figcaption>The final prototype. Orange labels are parts inside the case.</figcaption></figure>
-  <div class="case-body"><section class="case-sec"><h2>Results</h2><ul class="plain results"><li><b>NASA kept the prototype</b> after the Final Design Review in Houston and may use the design.</li><li><b>3 NASA design reviews</b> (December, March, April) and 5 rounds of mentor feedback.</li><li><b>8 test runs</b>, averaging 0.33 m of travel at 0.91 m/s.</li></ul></section><section class="case-sec"><h2>The team in Houston</h2><figure class="riso ink"><img src="../assets/img/fdr-riso.webp" alt="My NASA HUNCH team with a NASA astronaut in front of a rocket in Houston" width="1100" height="825"></figure></section><section class="case-sec"><h2>What I built</h2><p>I owned the airlock electronics end to end: the wiring, every solder joint, the sensors and all of the control code, running both subsystems from one Arduino Nano. One button press runs the whole cycle: depressurize, open the outer hatch, eject, close, repressurize.</p></section><section class="case-sec"><h2>The safety interlock</h2><p>A limit switch on the inner hatch has to read closed before a cycle can start. If it doesn’t, the LEDs go red and the screen says CLOSE HATCH. During a cycle I check it every 10 ms, and if the hatch opens, the abort stops the servo and the stepper at once.</p></section><section class="case-sec wide"><h2>The cycle</h2><ol class="cycle-list">
+  <div class="case-body"><section class="case-sec"><h2>Results</h2><ul class="plain results"><li><b>NASA kept the prototype</b> after the Final Design Review in Houston and may use the design.</li><li><b>3 NASA design reviews</b> (December, March, April) and 5 rounds of mentor feedback.</li><li><b>8 test runs</b>, averaging 0.33 m of travel at 0.91 m/s.</li></ul></section><section class="case-sec"><h2>The team in Houston</h2><figure class="riso ink"><img src="../assets/img/fdr-riso.webp" alt="My NASA HUNCH team with a NASA astronaut in front of a rocket in Houston" width="1100" height="825"></figure></section><section class="case-sec"><h2>What I built</h2><p>I owned the airlock electronics end to end: the wiring, every solder joint, the sensors and all of the control code. One button press runs the whole cycle: depressurize, open the outer hatch, eject, close, repressurize.</p><p>A time-of-flight distance sensor checks that there’s trash in the chamber before a cycle starts, and checks again afterward that it actually left. At startup the board tests its own LEDs, screen and sensor, and flashes a color code if one isn’t working.</p></section><section class="case-sec"><h2>The safety interlock</h2><p>A limit switch on the inner hatch has to read closed before a cycle can start. If it doesn’t, the LEDs flash red and the screen says HATCH OPEN. During a cycle every wait checks the switch every 10 ms, and if the hatch opens, the cycle aborts, the servo stops and the screen says CYCLE ABORTED. After the outer hatch closes, the switch has to read closed again within five seconds or the screen shows a hatch error.</p></section><section class="case-sec wide"><h2>The cycle</h2><ol class="cycle-list">
   <li><i style="--c:#2f6bff"></i><b>Ready</b> Load the trash, unlock the outer latch, close and bolt the inner hatch.</li>
-  <li><i style="--c:#2bd7e6"></i><b>Check</b> The limit switch must read the inner hatch closed. If not, the button does nothing.</li>
+  <li><i style="--c:#2bd7e6"></i><b>Check</b> The distance sensor must see trash and the limit switch must read the inner hatch closed. If either fails, the screen says why.</li>
   <li><i style="--c:#ff8a1f"></i><b>Depressurize</b> The chamber simulates letting its air out.</li>
   <li><i style="--c:#ffd21f"></i><b>Open</b> The servo opens the outer hatch in 560 ms.</li>
-  <li><i style="--c:#ff5a1f"></i><b>Eject</b> A stepper drives a rack through a slip gear and pushes the trash out.</li>
+  <li><i style="--c:#ff5a1f"></i><b>Eject</b> A stepper drives a rack through a slip gear and pushes the trash out. The distance sensor then checks it’s gone.</li>
   <li><i style="--c:#ffd21f"></i><b>Close</b> The servo closes the hatch in 610 ms.</li>
-  <li><i style="--c:#7ec8ff"></i><b>Repressurize</b> The chamber simulates refilling.</li>
+  <li><i style="--c:#2bd7e6"></i><b>Repressurize</b> Once the switch confirms the hatch is shut, the chamber simulates refilling.</li>
   <li><i style="--c:#3ad16b"></i><b>Done</b> The screen says CYCLE COMPLETE, Safe to open.</li>
   <li><i style="--c:#ff2a1a"></i><b>Abort</b> If the inner hatch opens mid-cycle, everything stops, the LEDs flash red and the screen says ABORTED.</li>
 </ol><p class="cap">Each dot is the color our LED strip shows in that phase.</p><p><button type="button" class="btn alt" data-model="eject" aria-controls="ejModel">Open the 3D model</button></p>
@@ -58,35 +58,42 @@
   </div>
   <p class="cap">A simplified model I made from our photos and demo video, not the team’s CAD.</p>
   <p class="model-fail">The 3D model couldn’t load in this browser.</p>
-</div></section><section class="case-sec wide"><h2>From my code</h2><div class="code-pair"><figure class="code"><pre><code>void loop() {
-  hatchServo.write(STOP);
+</div></section><section class="case-sec wide"><h2>From my code</h2><div class="code-pair"><figure class="code"><pre><code>// Delay function that monitors limit switch
+bool safeDelay(unsigned long ms) {
+ unsigned long startTime = millis();
+ while (millis() - startTime &lt; ms) {
+   if (!checkLimitSwitch()) {
+     return false; // Abort
+   }
+   delay(10); // Check every 10ms
+ }
+ return true; // Completed successfully
+}
 
-  // Check beam - HIGH = BROKEN, LOW = INTACT
-  pinMode(beamPin, INPUT);
-  delayMicroseconds(10);
-  int beam = digitalRead(beamPin);
-  beamBroken = (beam == HIGH);
-  // ...
-
-  // Button check
-  int btn = digitalRead(btnPin);
-  if (!beamBroken &amp;&amp; btn == HIGH &amp;&amp; lastBtn == LOW) {
-    runCycle();
-  }
-  lastBtn = btn;
-  delay(100);
-}</code></pre><figcaption>The button only starts a cycle while the inner hatch reads closed.</figcaption></figure><figure class="code"><pre><code>  // PHASE 1 - YELLOW - Open hatch
-  showPhase("PHASE 1", "OPENING HATCH", strip.Color(255, 255, 0));
-  hatchServo.write(CCW);
-  delay(560);
+// PHASE 2 - OPENING HATCH
+showPhase("PHASE 2", "OPENING HATCH", strip.Color(255, 255, 0));
+hatchServo.write(CCW);
+if (!safeDelay(560)) {
   hatchServo.write(STOP);
-  delay(2440);
-  // ...
-  // PHASE 3 - Close hatch
-  showPhase("PHASE 3", "CLOSING HATCH", strip.Color(255, 255, 0));
-  hatchServo.write(CW);
-  delay(610);
-  hatchServo.write(STOP);</code></pre><figcaption>The servo timings I measured, 560 ms to open and 610 ms to close.</figcaption></figure></div><p class="cap">From an earlier version of my airlock code (Arduino C++), when a beam sensor watched the inner hatch. In the final build a limit switch took over that job.</p></section><section class="case-sec wide"><h2>Inside the case</h2><div class="strip"><div class="strip-row"><button type="button" class="pic plain" style="flex:0.677" data-cap="The electronics box: power, Nano and motor driver"><img src="../assets/img/wos/electronics-box.webp" alt="The electronics box with the power supply adapter, Arduino Nano and motor driver on permaboard" width="550" height="813" loading="lazy"><span class="pic-cap">The electronics box: power, Nano and motor driver</span></button><button type="button" class="pic plain" style="flex:1.621" data-cap="Every bundle taped and labeled by part"><img src="../assets/img/wos/wiring.webp" alt="Wiring under the case lid, taped and labeled Limit Switch, LED, Servo, OLED and Button" width="1396" height="861" loading="lazy"><span class="pic-cap">Every bundle taped and labeled by part</span></button></div><div class="strip-row"><button type="button" class="pic plain" style="flex:1.356" data-cap="The screen at the end of a cycle"><img src="../assets/img/wos/oled.webp" alt="The OLED reading CYCLE COMPLETE, Safe to open, next to the start button" width="884" height="652" loading="lazy"><span class="pic-cap">The screen at the end of a cycle</span></button><button type="button" class="pic plain" style="flex:2.647" data-cap="The limit switch that guards the inner hatch"><img src="../assets/img/wos/limit-switch.webp" alt="The limit switch mounted under the inner hatch" width="884" height="334" loading="lazy"><span class="pic-cap">The limit switch that guards the inner hatch</span></button></div></div></section><section class="case-sec wide"><h2>Decisions I made</h2><ul class="plain"><li>I trusted one limit switch, pressed directly by the door, to decide whether a cycle can run. One sensor I could rely on was better than several finicky ones.</li><li>Reviewers at our December review asked for fewer failure points, so I moved both subsystems onto a single Arduino Nano.</li><li>I timed the servo by hand until it was right: 560 ms to open the outer hatch and 610 ms to close it.</li><li>The stepper gets its own 12 V supply so its current draw doesn’t starve the rest of the board.</li><li>The electronics sit on permaboard and unplug at header pins, so a broken part can be swapped without rewiring anything.</li></ul></section><section class="case-sec wide"><h2>Problems we hit</h2><ul class="plain"><li><b>Two subsystems, two teams.</b> The airlock and the ejector were built by different pairs, so the timing between them had to be worked out together. We tested each subsystem on its own before joining them.</li><li><b>Stopping everything at once.</b> An abort had to reach both the servo and the stepper, not just the motor that happened to be running.</li></ul></section><section class="case-sec wide"><h2>How it got here</h2><ol class="log">
+  return;
+}</code></pre><figcaption>Every wait in the cycle goes through safeDelay, so the hatch is checked every 10 ms the whole time.</figcaption></figure><figure class="code"><pre><code>// Check limit switch during cycle - returns false if opened (abort condition)
+bool checkLimitSwitch() {
+ int switchState = digitalRead(limitSwitchPin);
+ bool innerHatchClosed = (switchState == LOW);
+  if (!innerHatchClosed) {
+   cycleAborted = true;
+   // EMERGENCY STOP
+   hatchServo.write(STOP);
+   showError("CYCLE ABORTED", "Hatch opened!");
+   // ...
+   return false;
+ }
+  return true;
+}
+
+// Add to rolling average
+distanceReadings[distanceIndex] = distance;
+distanceIndex = (distanceIndex + 1) % NUM_READINGS;</code></pre><figcaption>If the inner hatch opens, the cycle aborts and the servo stops. The distance sensor averages its last five readings.</figcaption></figure></div><p class="cap">From my airlock code, Arduino C++.</p></section><section class="case-sec wide"><h2>Inside the case</h2><div class="strip"><div class="strip-row"><button type="button" class="pic plain" style="flex:0.677" data-cap="The electronics box: power, Nano and motor driver"><img src="../assets/img/wos/electronics-box.webp" alt="The electronics box with the power supply adapter, Arduino Nano and motor driver on permaboard" width="550" height="813" loading="lazy"><span class="pic-cap">The electronics box: power, Nano and motor driver</span></button><button type="button" class="pic plain" style="flex:1.621" data-cap="Every bundle taped and labeled by part"><img src="../assets/img/wos/wiring.webp" alt="Wiring under the case lid, taped and labeled Limit Switch, LED, Servo, OLED and Button" width="1396" height="861" loading="lazy"><span class="pic-cap">Every bundle taped and labeled by part</span></button></div><div class="strip-row"><button type="button" class="pic plain" style="flex:1.356" data-cap="The screen at the end of a cycle"><img src="../assets/img/wos/oled.webp" alt="The OLED reading CYCLE COMPLETE, Safe to open, next to the start button" width="884" height="652" loading="lazy"><span class="pic-cap">The screen at the end of a cycle</span></button><button type="button" class="pic plain" style="flex:2.647" data-cap="The limit switch that guards the inner hatch"><img src="../assets/img/wos/limit-switch.webp" alt="The limit switch mounted under the inner hatch" width="884" height="334" loading="lazy"><span class="pic-cap">The limit switch that guards the inner hatch</span></button></div></div></section><section class="case-sec wide"><h2>Decisions I made</h2><ul class="plain"><li>I trusted one limit switch, pressed directly by the door, to decide whether a cycle can run. One sensor I could rely on was better than several finicky ones.</li><li>The distance sensor averages its last five readings, so one bad reading can’t start a cycle or call an ejection a success.</li><li>Reviewers at our December review asked for fewer failure points, so I moved both subsystems onto a single Arduino Nano.</li><li>I timed the servo by hand until it was right: 560 ms to open the outer hatch and 610 ms to close it.</li><li>The stepper gets its own 12 V supply so its current draw doesn’t starve the rest of the board.</li><li>The electronics sit on permaboard and unplug at header pins, so a broken part can be swapped without rewiring anything.</li></ul></section><section class="case-sec wide"><h2>Problems we hit</h2><ul class="plain"><li><b>Two subsystems, two teams.</b> The airlock and the ejector were built by different pairs, so the timing between them had to be worked out together. We tested each subsystem on its own before joining them.</li><li><b>Stopping everything at once.</b> An abort had to reach both the servo and the stepper, not just the motor that happened to be running.</li></ul></section><section class="case-sec wide"><h2>How it got here</h2><ol class="log">
   <li><b>Sept 2025</b> Team formed. Sophia and I took the airlock.</li>
   <li><b>Nov 2025</b> First working prototype on VEX and Arduino.</li>
   <li><b>Dec 2025</b> Preliminary review: add redundancy, use one Arduino.</li>
