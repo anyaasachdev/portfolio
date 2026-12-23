@@ -662,3 +662,6 @@ html[data-view="a11y"] *, html[data-view="a11y"] *::before, html[data-view="a11y
 .numbers dd { font-size: 13.2px; }
 .numbers dt { font-size: 20px; }
 .ed-art.pink { background: var(--pink); } .ed-art.sage { background: var(--sage); } .ed-art.mustard { background: var(--mustard); } .ed-art.aqua { background: var(--aqua); }
+.more-sec { padding: 28px 0 8px; border-top: 1.5px solid var(--rule); max-width: 760px; }
+.more-sec p { margin: 0 0 8px; }
+.deckpage { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
