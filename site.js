@@ -37,6 +37,8 @@ const A = {
   odyssey: ['What did you do at OdysseyRe?', 'i was an AI engineering intern in summer 2025. i evaluated internal AI prototypes with SQL and Python, pseudocoded two internal tools, and taught 100+ engineers how transformers work.'],
   robotics: ['Have you led a team?', 'i captained FRC team 3624 (60+ people), raised $10,000 in grants and sponsorship, and founded women in STEMinar, which grew past 100 attendees. i also led our four-person NASA HUNCH team.'],
   next: ['What are you working on now?', 'wiring the first prototype of the synth (hold maj, press C, hear a C major chord) and laying out the next issue of the Poly.'],
+  blocksmith: ['What’s Blocksmith?', 'a full-stack javascript tool i built for debate prep. it formats evidence, pulls the relevant quotes and finds sources, and it cut my prep time 70%. after i won states i made it public, and it’s had 400+ visitors, mostly from public school teams without paid coaches.'],
+  enginyou: ['What’s EnginYou?', 'a free python course i built that teaches through engineering problems. 30+ modules, each paired with a design challenge, like picking data types when accuracy and privacy pull against each other.'],
   code: ['Where can I see your code?', 'on <a href="https://github.com/anyaasachdev">GitHub</a>. SignalScope is the newest thing there.'],
   internship: ['Are you open to internships?', 'yes, for summer 2027, in hardware, embedded systems or software. email me at <a href="mailto:sachda2@rpi.edu">sachda2@rpi.edu</a>, or grab my <a href="' + ROOT + 'assets/anyaa-sachdev-resume.pdf">résumé</a>.'],
   fun: ['Why all the stars?', 'stars are my thing. there’s one on the record label, and a few more hidden around the site.'],
@@ -48,7 +50,9 @@ const FOLLOW = {
   nasa: ['interlock', 'synth', 'team'],
   interlock: ['nasa', 'synthhard', 'code'],
   synth: ['synthhard', 'next', 'code'],
-  synthhard: ['interlock', 'signalscope', 'team'],
+  synthhard: ['interlock', 'blocksmith', 'team'],
+  blocksmith: ['enginyou', 'debate', 'code'],
+  enginyou: ['blocksmith', 'team', 'code'],
   signalscope: ['ham', 'code', 'synth'],
   ham: ['signalscope', 'fun', 'study'],
   study: ['why', 'nasa', 'internship'],
@@ -59,7 +63,7 @@ const FOLLOW = {
   odyssey: ['team', 'study', 'internship'],
   robotics: ['nasa', 'debate', 'internship'],
   next: ['synthhard', 'poly', 'internship'],
-  code: ['signalscope', 'synth', 'contact'],
+  code: ['blocksmith', 'signalscope', 'contact'],
   internship: ['team', 'nasa', 'contact'],
   fun: ['newspaper', 'ham', 'contact'],
   contact: ['internship', 'team', 'fun'],
@@ -68,7 +72,7 @@ const ALL = Object.keys(A);
 const KEYS = [
   ['interlock', /interlock|leak|hatch|\bair\b|safe/], ['synthhard', /(hard|difficult|challeng|problem).*synth|pins/], ['newspaper', /newspaper|look like|design of|why.*(site|page)/],
   ['why', /why.*(engineer|debate)|both/], ['team', /bring|strength|why (should|would).*hire|hire you|good fit/], ['next', /working on|right now|next|current/],
-  ['code', /code|github|repo/], ['ham', /\bham\b|licen|w2sz|why radio/],
+  ['blocksmith', /blocksmith|prep tool|evidence/], ['enginyou', /enginyou|python course|teach/], ['code', /code|github|repo/], ['ham', /\bham\b|licen|w2sz|why radio/],
   ['nasa', /nasa|hunch|mars|trash|eject|airlock|houston/], ['synth', /synth|instrument|chord|esp32/], ['signalscope', /signal|pota|parks|map|radio/],
   ['odyssey', /odyssey|insurance|transformer|\bai\b/], ['internship', /intern|hiring|job|summer|available|looking|open to/], ['study', /study|major|degree|rpi|class|minor|gpa|grade/],
   ['poly', /poly|column|layout|composing|tabloid/], ['debate', /debate|\bld\b|lincoln|forum|nfa|champ/], ['robotics', /robot|frc|first|steminar|lead|captain|team/],
@@ -144,6 +148,24 @@ if (copyBtn) copyBtn.addEventListener('click', async () => {
   catch (e) { done.textContent = 'Select the address above to copy it.'; }
 });
 document.querySelectorAll('[data-open-chat]').forEach((b) => b.addEventListener('click', () => openChat()));
+
+/* ---------- front page editions: a different lead story each visit ---------- */
+const editions = [...document.querySelectorAll('.edition')];
+if (editions.length) {
+  const heads = [...document.querySelectorAll('.hl')];
+  let ed = 0;
+  try { ed = (Number(localStorage.getItem('edition')) || 0) % editions.length; localStorage.setItem('edition', String((ed + 1) % editions.length)); } catch (e) {}
+  const showEd = (n) => {
+    ed = (n + editions.length) % editions.length;
+    editions.forEach((el, i) => { el.hidden = i !== ed; });
+    const key = editions[ed].dataset.ed;
+    let shown = 0;
+    heads.forEach((h) => { const on = h.dataset.ed !== key && shown < 3; h.hidden = !on; if (on) shown++; });
+    document.getElementById('edNo').textContent = String(ed + 1);
+  };
+  showEd(ed);
+  document.getElementById('edNext').addEventListener('click', () => showEd(ed + 1));
+}
 
 /* ---------- photo album ---------- */
 const lightbox = document.getElementById('lightbox');
@@ -567,7 +589,8 @@ async function startCad() {
 }
 
 /* ---------- mars trash ejector demo ---------- */
-// a simplified model drawn from our poster: ejection chamber, loading chamber, inner and outer hatch, plunger
+// a simplified model matched to our demo video: a blue printed case, the drive box with its LED strip,
+// OLED and red crank on the left, the loading chamber with a hinged lid on the right, and a servo hatch on the far end
 let ejStarted = false;
 async function startEjector() {
   const host = document.getElementById('eject3d');
@@ -582,152 +605,190 @@ async function startEjector() {
   } catch (e) { console.error('3d failed', e && e.message); setView('flat', false); return; }
   const scene = new THREE.Scene();
   scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.6;
+  scene.environmentIntensity = 0.55;
   const camera = new THREE.PerspectiveCamera(30, 2, 0.1, 200);
-  camera.position.set(-2.5, 7.5, 13.5);
-  const sun = new THREE.DirectionalLight(0xffffff, 2);
-  sun.position.set(-6, 14, 8);
+  camera.position.set(-4.4, 7.2, 11.6);
+  const sun = new THREE.DirectionalLight(0xffffff, 2.1);
+  sun.position.set(-5, 14, 9);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -14, right: 14, top: 10, bottom: -10 });
   scene.add(sun, new THREE.AmbientLight(0xffffff, 0.35));
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.ShadowMaterial({ opacity: 0.15 }));
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), new THREE.ShadowMaterial({ opacity: 0.16 }));
   ground.rotation.x = -Math.PI / 2;
   ground.receiveShadow = true;
   scene.add(ground);
 
-  const red = new THREE.MeshStandardMaterial({ color: 0xd9473a, roughness: 0.6 });
-  const glass = new THREE.MeshStandardMaterial({ color: 0xd9473a, roughness: 0.5, transparent: true, opacity: 0.28, depthWrite: false });
-  const edge = new THREE.LineBasicMaterial({ color: 0x7a1f16 });
+  const blue = new THREE.MeshStandardMaterial({ color: 0x2f86e6, roughness: 0.55 });
+  const blueLight = new THREE.MeshStandardMaterial({ color: 0x3b93ee, roughness: 0.55 });
+  const glass = new THREE.MeshStandardMaterial({ color: 0x3b93ee, roughness: 0.5, transparent: true, opacity: 0.32, depthWrite: false });
+  const steel = new THREE.MeshStandardMaterial({ color: 0xc9ccd2, metalness: 1, roughness: 0.28 });
+  const black = new THREE.MeshStandardMaterial({ color: 0x1b1d24, roughness: 0.6 });
+  const edge = new THREE.LineBasicMaterial({ color: 0x174a8a });
   const outline = (m) => { m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry, 30), edge)); return m; };
+  const box = (w, h, d, mat, r = 0.1) => { const m = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 2, r), mat); m.castShadow = true; m.receiveShadow = true; return m; };
   const rig = new THREE.Group();
-  rig.position.x = 1.5;
+  rig.position.x = -0.6;
   scene.add(rig);
 
-  // ejection chamber, solid, with the electronics on top
-  const ej = outline(new THREE.Mesh(new RoundedBoxGeometry(6, 3.6, 3.4, 3, 0.15), red));
-  ej.position.set(3, 1.8, 0);
-  ej.castShadow = true;
-  rig.add(ej);
-  const panel = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.12, 1.6), new THREE.MeshStandardMaterial({ color: 0x2f6b46, roughness: 0.7 }));
-  panel.position.set(3.4, 3.66, -0.4);
-  rig.add(panel);
-  const oc = document.createElement('canvas');
-  oc.width = 256; oc.height = 96;
-  const o = oc.getContext('2d');
-  const oledTex = new THREE.CanvasTexture(oc);
-  const oled = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.52), new THREE.MeshBasicMaterial({ map: oledTex, toneMapped: false }));
-  oled.rotation.x = -Math.PI / 2;
-  oled.position.set(2.3, 3.73, -0.4);
-  rig.add(oled);
-  function oledSay(text) {
-    o.fillStyle = '#050a14'; o.fillRect(0, 0, 256, 96);
-    o.fillStyle = '#8fd3ff'; o.font = '700 30px Archivo, monospace'; o.textAlign = 'center';
-    o.fillText(text, 128, 60);
-    oledTex.needsUpdate = true;
-  }
+  // drive box on the left: stepper, rack and the electronics
+  const drive = outline(box(6.2, 3.0, 3.2, blue));
+  drive.position.set(-2.1, 1.5, 0);
+  rig.add(drive);
+  const nose = outline(box(1.1, 1.3, 1.4, blue, 0.06));
+  nose.position.set(-5.5, 1.0, 0.7);
+  rig.add(nose);
+  const ledBar = box(4.6, 0.16, 0.36, blueLight, 0.04);
+  ledBar.position.set(-2.1, 3.08, -1.0);
+  rig.add(ledBar);
   const leds = [];
-  for (let i = 0; i < 6; i++) {
-    const l = new THREE.Mesh(new THREE.SphereGeometry(0.11, 12, 8), new THREE.MeshBasicMaterial({ color: 0x3ad16b, toneMapped: false }));
-    l.position.set(0.8 + i * 0.85, 3.62, 1.72);
+  for (let i = 0; i < 12; i++) {
+    const l = new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 8), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }));
+    l.position.set(-4.1 + i * 0.36, 3.2, -1.0);
     rig.add(l);
     leds.push(l);
   }
-  const setLeds = (hex) => leds.forEach((l) => l.material.color.setHex(hex));
+  const oc = document.createElement('canvas');
+  oc.width = 256; oc.height = 128;
+  const o = oc.getContext('2d');
+  const oledTex = new THREE.CanvasTexture(oc);
+  const oledFrame = box(0.95, 0.62, 0.08, black, 0.03);
+  oledFrame.position.set(0.15, 2.05, 1.62);
+  rig.add(oledFrame);
+  const oled = new THREE.Mesh(new THREE.PlaneGeometry(0.82, 0.41), new THREE.MeshBasicMaterial({ map: oledTex, toneMapped: false }));
+  oled.position.set(0.15, 2.05, 1.67);
+  rig.add(oled);
+  function oledSay(top, bottom) {
+    o.fillStyle = '#04070f'; o.fillRect(0, 0, 256, 128);
+    o.fillStyle = '#f5d54a'; o.fillRect(0, 0, 256, 34);
+    o.fillStyle = '#04070f'; o.font = '700 24px Archivo, monospace'; o.textAlign = 'center'; o.fillText(top, 128, 26);
+    o.fillStyle = '#7fd0ff'; o.font = '700 34px Archivo, monospace'; o.fillText(bottom, 128, 92);
+    oledTex.needsUpdate = true;
+  }
+  const button = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.12, 20), black);
+  button.rotation.x = Math.PI / 2;
+  button.position.set(-0.75, 2.0, 1.64);
+  rig.add(button);
+  // red crank on the drive shaft, turns while the stepper runs
+  const crank = new THREE.Group();
+  crank.position.set(-4.1, 0.85, 1.75);
+  rig.add(crank);
+  const red = new THREE.MeshStandardMaterial({ color: 0xe0302a, roughness: 0.45 });
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.5, 16), steel);
+  shaft.rotation.x = Math.PI / 2;
+  crank.add(shaft);
+  const armA = box(0.18, 0.95, 0.14, red, 0.04);
+  armA.position.set(0, -0.42, 0.25);
+  crank.add(armA);
+  const armB = box(0.6, 0.18, 0.14, red, 0.04);
+  armB.position.set(0.22, -0.82, 0.25);
+  crank.add(armB);
 
-  // loading chamber, see-through so the plunger shows
-  const load = outline(new THREE.Mesh(new RoundedBoxGeometry(4.6, 2.8, 3.0, 3, 0.12), glass));
-  load.position.set(-2.3, 1.4, 0);
+  // loading chamber on the right, see-through so the plunger shows
+  const load = outline(new THREE.Mesh(new RoundedBoxGeometry(3.8, 2.9, 3.2, 2, 0.1), glass));
+  load.position.set(3.05, 1.45, 0);
   load.renderOrder = 2;
   rig.add(load);
-
-  // inner hatch: the lid crew open to put trash in, hinged at the back edge
+  const frame = box(3.0, 0.12, 2.6, blue, 0.04);
+  frame.position.set(3.05, 2.94, 0);
+  rig.add(frame);
+  // hinged lid with the steel hinge, hinged along the back edge
   const lidPivot = new THREE.Group();
-  lidPivot.position.set(-2.3, 2.85, -1.5);
+  lidPivot.position.set(3.05, 3.04, -1.25);
   rig.add(lidPivot);
-  const lid = outline(new THREE.Mesh(new RoundedBoxGeometry(3.6, 0.22, 2.8, 2, 0.06), red));
-  lid.position.set(0, 0, 1.4);
-  lid.castShadow = true;
+  const lid = outline(box(2.7, 0.16, 2.4, blue, 0.05));
+  lid.position.set(0, 0, 1.2);
   lidPivot.add(lid);
-  const hinge = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.06, 0.5), new THREE.MeshStandardMaterial({ color: 0xcfcfcf, metalness: 1, roughness: 0.25 }));
-  hinge.position.set(0, 0.14, 0.3);
+  const hinge = box(1.1, 0.05, 0.9, steel, 0.02);
+  hinge.position.set(0, 0.1, 0.45);
   lidPivot.add(hinge);
+  const loop = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.06, 10, 24), steel);
+  loop.position.set(3.05, 3.4, -1.45);
+  rig.add(loop);
+  // limit switch at the lid's front edge
+  const sw = box(0.3, 0.22, 0.2, black, 0.03);
+  sw.position.set(4.6, 2.9, 1.5);
+  rig.add(sw);
 
-  // outer hatch: round door on the far end, swung open by a servo
-  const doorPivot = new THREE.Group();
-  doorPivot.position.set(-4.75, 1.4, -1.25);
-  rig.add(doorPivot);
-  const door = outline(new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.15, 0.4, 40), red));
-  door.rotation.z = Math.PI / 2;
-  door.position.set(0, 0, 1.25);
-  door.castShadow = true;
-  doorPivot.add(door);
+  // outer hatch on the far right end, hinged at the bottom, driven by a small servo
+  const hatchPivot = new THREE.Group();
+  hatchPivot.position.set(4.98, 0.35, 0);
+  rig.add(hatchPivot);
+  const hatch = outline(box(0.2, 2.0, 2.4, blue, 0.05));
+  hatch.position.set(0, 1.0, 0);
+  hatchPivot.add(hatch);
+  const servo = box(0.5, 0.45, 0.8, new THREE.MeshStandardMaterial({ color: 0x2a5fb8, roughness: 0.6 }), 0.04);
+  servo.position.set(5.2, 0.55, 1.45);
+  rig.add(servo);
+  const horn = box(0.08, 0.5, 0.1, new THREE.MeshStandardMaterial({ color: 0xf2f2f2, roughness: 0.5 }), 0.02);
+  horn.position.set(5.48, 0.55, 1.45);
+  rig.add(horn);
 
-  // plunger on its rack
+  // plunger on its rack, pushing left to right
   const plunger = new THREE.Group();
   rig.add(plunger);
-  const head = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 0.16, 32), new THREE.MeshStandardMaterial({ color: 0x3b62d6, metalness: 0.3, roughness: 0.4 }));
-  head.rotation.z = Math.PI / 2;
+  const head = box(0.18, 1.7, 1.9, new THREE.MeshStandardMaterial({ color: 0xf2f2f2, roughness: 0.5 }), 0.04);
   plunger.add(head);
-  const rack = new THREE.Mesh(new THREE.BoxGeometry(5, 0.22, 0.3), new THREE.MeshStandardMaterial({ color: 0x9aa0aa, metalness: 0.9, roughness: 0.3 }));
-  rack.position.x = 2.5;
+  const rack = new THREE.Mesh(new THREE.BoxGeometry(5, 0.24, 0.3), steel);
+  rack.position.x = -2.5;
   plunger.add(rack);
-  const PL_HOME = 0.2, PL_OUT = -4.2;
-  plunger.position.set(PL_HOME, 1.4, 0);
+  const PL_HOME = 1.3, PL_OUT = 5.1;
+  plunger.position.set(PL_HOME, 1.2, 0);
 
-  // the trash
-  const trash = outline(new THREE.Mesh(new RoundedBoxGeometry(1.1, 1.1, 1.1, 2, 0.12), new THREE.MeshStandardMaterial({ color: 0xf1c24b, roughness: 0.7 })));
+  // the trash bag
+  const trash = outline(new THREE.Mesh(new RoundedBoxGeometry(1.1, 1.1, 1.1, 2, 0.18), new THREE.MeshStandardMaterial({ color: 0xf1c24b, roughness: 0.7 })));
   trash.castShadow = true;
   rig.add(trash);
-  const TRASH_IN = new THREE.Vector3(-1.4, 0.6, 0), TRASH_UP = new THREE.Vector3(-1.4, 4.4, 0);
+  const TRASH_IN = new THREE.Vector3(2.4, 0.6, 0), TRASH_UP = new THREE.Vector3(3.05, 4.6, 0.4);
 
   const controls = new OrbitControls(camera, renderer.domElement);
-  controls.target.set(0.8, 1.6, 0);
+  controls.target.set(-0.5, 1.4, 0);
   Object.assign(controls, { enableDamping: true, enablePan: false, enableZoom: false, maxPolarAngle: 1.45 });
   function resize() {
     const w = host.clientWidth, h = host.clientHeight;
     if (!w || !h) return;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    camera.fov = camera.aspect < 1.5 ? 40 : 30;
+    camera.fov = camera.aspect < 1.5 ? 50 : 30;
     camera.updateProjectionMatrix();
   }
   new ResizeObserver(resize).observe(host);
   resize();
 
-  // the cycle, as timed steps
+  // the cycle, timed like the demo
   const stepEl = document.getElementById('ejStep');
   const runBtn = document.getElementById('ejRun');
   const abortBtn = document.getElementById('ejAbort');
   const STEPS = [
-    { t: 1.2, say: '1. Crew opens the inner hatch and loads the trash.', oled: 'LOAD' },
-    { t: 1.2, say: '2. Inner hatch closes. The limit switch confirms it’s sealed.', oled: 'SEALED' },
-    { t: 1.0, say: '3. The servo opens the outer hatch.', oled: 'OPENING' },
-    { t: 1.1, say: '4. The plunger drives the trash out, 125:1 through the slip gear.', oled: 'EJECT' },
-    { t: 1.2, say: '5. Plunger returns, outer hatch closes. Ready for the next bag.', oled: 'READY' },
+    { t: 1.6, say: '1. The crew opens the lid and drops the bag in.', top: 'LOAD', bottom: 'Lid open' },
+    { t: 1.1, say: '2. The lid closes and the limit switch confirms the seal. The LEDs turn red.', top: 'SEALED', bottom: 'Armed' },
+    { t: 1.0, say: '3. The servo swings the outer hatch open.', top: 'HATCH', bottom: 'Opening' },
+    { t: 1.6, say: '4. The stepper drives the rack, 125:1 through the slip gear, and pushes the bag out.', top: 'EJECT', bottom: 'Pushing' },
+    { t: 1.4, say: '5. The plunger returns and the hatch closes. White LEDs mean done.', top: 'DONE', bottom: 'Ready' },
   ];
-  let state = 'idle', step = -1, stepT = 0, flying = null;
+  let state = 'idle', step = -1, stepT = 0, flying = null, abortT = 0;
   const ease = (x) => x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
-  const pose = { lid: 0, door: 0, pl: PL_HOME };
-  oledSay('READY');
+  const pose = { lid: 0, hatch: 0, pl: PL_HOME };
+  let ledMode = 'rainbow';
+  oledSay('WASTE OF SPACE', 'Ready');
   trash.position.copy(TRASH_UP);
   trash.visible = false;
   function say(text) { stepEl.textContent = text; }
   runBtn.addEventListener('click', () => {
     state = 'run'; step = 0; stepT = 0; flying = null;
-    pose.lid = 0; pose.door = 0; pose.pl = PL_HOME;
+    pose.lid = 0; pose.hatch = 0; pose.pl = PL_HOME;
     trash.visible = true; trash.position.copy(TRASH_UP); trash.rotation.set(0, 0, 0);
-    setLeds(0xf1c24b);
-    say(STEPS[0].say); oledSay(STEPS[0].oled);
+    ledMode = 'rainbow';
+    say(STEPS[0].say); oledSay(STEPS[0].top, STEPS[0].bottom);
     runBtn.disabled = true; abortBtn.disabled = true;
-    controls.autoRotate = false;
+    runBtn.textContent = 'Run a cycle';
   });
   abortBtn.addEventListener('click', () => {
     if (state !== 'run') return;
-    state = 'abort';
-    setLeds(0xe0302a);
-    oledSay('ABORT');
-    say('Abort. The inner hatch opened mid-cycle, so every motor stopped. It needs a manual reset.');
+    state = 'abort'; abortT = 0;
+    ledMode = 'alarm';
+    oledSay('ABORT', 'Reset me');
+    say('Abort. The lid opened mid-cycle, so every motor stopped. Someone has to reset it by hand.');
     abortBtn.disabled = true;
     runBtn.disabled = false;
     runBtn.textContent = 'Reset and run again';
@@ -738,34 +799,44 @@ async function startEjector() {
   renderer.setAnimationLoop(() => {
     const dt = Math.min(clock.getDelta(), 0.05);
     if (!vis.on || document.hidden || html.dataset.view !== '3d') return;
+    const t = clock.elapsedTime;
     if (state === 'run') {
       stepT += dt / (calm() ? 0.25 : 1);
       const k = Math.min(stepT / STEPS[step].t, 1), e = ease(k);
-      if (step === 0) { pose.lid = k < 0.35 ? ease(k / 0.35) : 1; if (k > 0.35) trash.position.lerpVectors(TRASH_UP, TRASH_IN, ease((k - 0.35) / 0.65)); }
-      if (step === 1) { pose.lid = 1 - e; if (k > 0.9) setLeds(0x3ad16b); }
-      if (step === 2) pose.door = e;
+      if (step === 0) { pose.lid = k < 0.3 ? ease(k / 0.3) : 1; if (k > 0.3) trash.position.lerpVectors(TRASH_UP, TRASH_IN, ease((k - 0.3) / 0.7)); }
+      if (step === 1) { pose.lid = 1 - e; if (k > 0.85) ledMode = 'red'; }
+      if (step === 2) pose.hatch = e;
       if (step === 3) {
         pose.pl = PL_HOME + (PL_OUT - PL_HOME) * e;
-        const front = pose.pl - 0.65;
-        if (!flying && trash.position.x > front) trash.position.x = front;
-        if (!flying && trash.position.x < -4.55) flying = { v: new THREE.Vector3(-2.8, 2.4, 0) };
+        crank.rotation.z -= dt * 9;
+        const front = pose.pl + 0.65;
+        if (!flying && trash.position.x < front) trash.position.x = front;
+        if (!flying && trash.position.x > 5.4) flying = { v: new THREE.Vector3(3.2, 2.0, 0) };
       }
-      if (step === 4) { pose.pl = PL_OUT + (PL_HOME - PL_OUT) * e; pose.door = 1 - e; }
+      if (step === 4) { pose.pl = PL_OUT + (PL_HOME - PL_OUT) * e; pose.hatch = 1 - e; crank.rotation.z += dt * 9; if (k > 0.8) ledMode = 'white'; }
       if (k >= 1) {
         step++; stepT = 0;
-        if (step >= STEPS.length) { state = 'idle'; runBtn.disabled = false; runBtn.textContent = 'Run it again'; abortBtn.disabled = true; setLeds(0x3ad16b); say('Done. The bag is outside and the airlock is sealed again.'); }
-        else { say(STEPS[step].say); oledSay(STEPS[step].oled); abortBtn.disabled = step < 2; }
+        if (step >= STEPS.length) { state = 'idle'; runBtn.disabled = false; runBtn.textContent = 'Run it again'; abortBtn.disabled = true; say('Done. The bag is outside and the airlock is sealed again.'); }
+        else { say(STEPS[step].say); oledSay(STEPS[step].top, STEPS[step].bottom); abortBtn.disabled = step < 2; }
       }
     }
+    if (state === 'abort') { abortT += dt; if (pose.lid < 0.5) pose.lid = Math.min(0.5, pose.lid + dt * 1.5); }
     if (flying) {
       flying.v.y -= 9.8 * dt * 0.6;
       trash.position.addScaledVector(flying.v, dt);
-      trash.rotation.z += dt * 3;
+      trash.rotation.z -= dt * 3;
       if (trash.position.y < 0.55) { trash.position.y = 0.55; flying.v.set(flying.v.x * 0.5, 0, 0); if (Math.abs(flying.v.x) < 0.2) flying = null; }
     }
-    lidPivot.rotation.x = -pose.lid * 1.7;
-    doorPivot.rotation.y = pose.door * 1.6;
-    if (state === 'abort' && pose.lid < 0.45) pose.lid = Math.min(0.45, pose.lid + dt * 1.5);
+    // the LED strip: rainbow chase when idle, red while armed, white when done, flashing red on abort
+    leds.forEach((l, i) => {
+      if (ledMode === 'rainbow') l.material.color.setHSL(((i / 12) + t * 0.25) % 1, 0.9, 0.55);
+      else if (ledMode === 'red') l.material.color.setHex(0xff3b2a);
+      else if (ledMode === 'white') l.material.color.setHex(0xfff2d8);
+      else l.material.color.setHex(Math.floor(t * 4) % 2 ? 0xff2a1a : 0x401010);
+    });
+    lidPivot.rotation.x = -pose.lid * 1.75;
+    hatchPivot.rotation.z = -pose.hatch * 1.5;
+    horn.rotation.x = pose.hatch * 1.2;
     plunger.position.x = pose.pl;
     controls.update();
     renderer.render(scene, camera);

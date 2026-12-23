@@ -643,3 +643,22 @@ html[data-view="a11y"] *, html[data-view="a11y"] *::before, html[data-view="a11y
 .print-only { display: none; }
 .numbers dl > div { grid-template-columns: 4.3em minmax(0, 1fr); }
 .numbers dt { width: auto; font-size: 22px; white-space: nowrap; }
+
+/* v5: editions and UX pass */
+.ed-next { font: inherit; letter-spacing: inherit; text-transform: inherit; background: var(--mustard); border: 1px solid var(--rule); padding: 4px 10px 3px; min-height: 28px; }
+.ed-next:hover { background: var(--text); color: var(--paper); }
+.lead-wrap { padding: 16px 22px 18px 0; border-right: 1px solid var(--rule); }
+.fp > .lead-wrap { padding-left: 0; }
+.fp .lead { padding: 0; border: 0; }
+.ed-art { display: grid; place-items: center; aspect-ratio: 16 / 8.2; }
+.ed-art svg { width: 42%; color: var(--text); }
+.btn, .np-ctrl button, .ej-ui .ghost, .view button, .chat-topics button { min-height: 40px; }
+.btn { justify-content: center; }
+.site-nav a { min-height: 40px; display: inline-flex; align-items: center; }
+.refer { display: inline-flex; align-items: center; min-height: 32px; }
+.hl[hidden], .edition[hidden] { display: none !important; }
+@media (max-width: 960px) { .lead-wrap { padding: 16px 0 !important; border-right: 0 !important; } }
+.numbers dl > div { padding: 5px 0; }
+.numbers dd { font-size: 13.2px; }
+.numbers dt { font-size: 20px; }
+.ed-art.pink { background: var(--pink); } .ed-art.sage { background: var(--sage); } .ed-art.mustard { background: var(--mustard); } .ed-art.aqua { background: var(--aqua); }
