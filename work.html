@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Work | Anyaa Sachdev</title>
-<meta name="description" content="Engineering projects by Anyaa Sachdev: a pocket chord synth, a NASA HUNCH Mars trash ejector, and SignalScope.">
+<meta name="description" content="Projects and leadership by Anyaa Sachdev: a NASA HUNCH Mars trash ejector, a pocket chord synth, SignalScope, FRC 3624, OdysseyRe, The Polytechnic and debate.">
 <meta name="theme-color" content="#f1ebdf">
 <meta property="og:title" content="Work | Anyaa Sachdev">
-<meta property="og:description" content="Engineering projects by Anyaa Sachdev: a pocket chord synth, a NASA HUNCH Mars trash ejector, and SignalScope.">
+<meta property="og:description" content="Projects and leadership by Anyaa Sachdev: a NASA HUNCH Mars trash ejector, a pocket chord synth, SignalScope, FRC 3624, OdysseyRe, The Polytechnic and debate.">
 <link rel="icon" href="assets/star.svg" type="image/svg+xml">
 <link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -34,30 +34,53 @@
   <nav class="site-nav" aria-label="Main">
     <a href="work.html" aria-current="page">Work</a>
     <a href="about.html">About</a>
-    <a href="assets/anyaa-sachdev-resume.pdf">Résumé</a>
-    <a href="mailto:sachda2@rpi.edu">Contact</a>
+    <a href="resume.html">Résumé</a>
+    <a href="contact.html">Contact</a>
   </nav>
 </header>
 <main id="main">
 
-<div class="folio inner"><span>Anyaa Sachdev</span><span>Section A, Work</span><span>Pages A1 to A3</span></div>
-<section class="page-head">
-  <p class="kicker">things i’ve made</p>
-  <h1>Work</h1>
-  <p class="lede">Three projects, each with its own page. The engineering is mine unless a page says otherwise.</p>
-</section>
-<div class="sleeves big">
-  <a class="sleeve pink" href="work/synth.html"><span class="art"><img class="cut" src="assets/img/synth-cutout.webp" alt="" loading="lazy" width="1200" height="700"></span><span class="meta"><small>2026, in progress</small><b>Pocket chord synth</b><i>An ESP32 chord instrument with a screen, a key matrix and four knobs, designed from requirements to printed case.</i><span class="tags">ESP32 · I²S audio · CAD · Python</span></span></a>
-  <a class="sleeve sage" href="work/mars-trash-ejector.html"><span class="art"><img src="assets/img/fdr-riso.webp" alt="" loading="lazy" width="1100" height="825"></span><span class="meta"><small>2024 to 2026, NASA HUNCH</small><b>Mars trash ejector</b><i>An airlock that ejects waste from a crewed spacecraft. I led the team and owned all of the electrical work.</i><span class="tags">Arduino · sensors · safety interlocks</span></span></a>
-  <a class="sleeve mustard" href="work/signalscope.html"><span class="art radio"><svg viewBox="0 0 200 150" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" filter="url(#wobble)"><path d="M100 120 L100 52"/><path d="M80 130 L100 52 L120 130"/><path d="M84 112 L116 112"/><path d="M70 40 C 82 26, 118 26, 130 40"/><path d="M56 28 C 76 4, 124 4, 144 28"/><path d="M42 16 C 70 -14, 130 -14, 158 16"/></g><circle cx="100" cy="50" r="5" fill="currentColor"/></svg></span><span class="meta"><small>2026, software</small><b>SignalScope</b><i>A live map of Parks on the Air activations, with band and solar conditions beside it.</i><span class="tags">JavaScript · live data · maps</span></span></a>
-</div>
-<section class="also">
-  <h2>Also</h2>
-  <ul class="plain-list">
-    <li><b>AI engineering intern, OdysseyRe</b>, summer 2025. I evaluated internal AI prototypes with SQL and Python, pseudocoded two internal tools, and taught 100+ engineers and IT staff how transformers work.</li>
-    <li><b>Lunar ejecting robot, NASA HUNCH</b>, 2024. I programmed its obstacle detection with distance and gyroscope sensors.</li>
-    <li><b>The Polytechnic</b>. I lay out RPI’s student newspaper as Composing Editor, 8 tabloids so far.</li>
-  </ul>
+<div class="folio inner"><span>Anyaa Sachdev</span><span>Section A, Work</span><span>Side A and side B</span></div>
+<section class="deckpage">
+  <div class="deck-left">
+    <div class="turntable" id="turntable">
+      <div class="record-3d" id="record3d" aria-hidden="true"></div>
+      <p class="drag-hint" id="dragHint" aria-hidden="true">Drag the record to change tracks</p>
+      <div class="record-flat" aria-hidden="true">
+        <div class="vinyl" id="vinylFlat"><div class="label">Anyaa<br>Sachdev<svg><use href="#star"/></svg></div></div>
+        <div class="arm" id="armFlat"></div>
+      </div>
+    </div>
+    <p class="np-ctrl wide"><button type="button" id="npPrev">Previous track</button><button type="button" id="npNext">Next track</button><button type="button" id="npSound" data-sound aria-pressed="false" title="Play a chord when the needle drops">Sound</button></p>
+  </div>
+  <div class="deck-right">
+    <p class="kicker">Section A · Work</p>
+    <h1>Pick a track</h1>
+    <p class="lede">Side A is what I’ve built. Side B is what I’ve led. Spin the record past the last song to flip it.</p>
+    <article class="now-card" aria-live="polite">
+      <a class="np-art" id="npArt" href="work/mars-trash-ejector.html" tabindex="-1" aria-hidden="true"><img id="npImg" src="assets/img/fdr-riso.webp" alt=""><span class="np-doodle" id="npDoodle" hidden><svg viewBox="0 0 200 150" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" filter="url(#wobble)"><path d="M100 120 L100 52"/><path d="M80 130 L100 52 L120 130"/><path d="M84 112 L116 112"/><path d="M70 40 C 82 26, 118 26, 130 40"/><path d="M56 28 C 76 4, 124 4, 144 28"/><path d="M42 16 C 70 -14, 130 -14, 158 16"/></g><circle cx="100" cy="50" r="5" fill="currentColor"/></svg></span></a>
+      <div>
+        <p class="np-top">Now playing <span id="npNo">A1</span></p>
+        <h2 class="np-title"><a id="npTitle" href="work/mars-trash-ejector.html">Mars trash ejector</a></h2>
+        <p class="np-line" id="npLine">An airlock for a crewed spacecraft. I led the team and owned every wire, sensor and line of control code. NASA kept the prototype.</p>
+        <p class="spec" id="npSpec">Arduino · C++ · sensors · 8 trials · 2 NASA reviews</p>
+        <a class="btn small" id="npOpen" href="work/mars-trash-ejector.html">Open this track</a>
+      </div>
+    </article>
+    <div class="sides">
+      <nav class="tracklist" aria-label="Side A, projects"><p class="box-head"><span>Side A · Built</span></p><ol>
+<li><a href="work/mars-trash-ejector.html" data-track="0" data-line="An airlock for a crewed spacecraft. I led the team and owned every wire, sensor and line of control code. NASA kept the prototype." data-art="assets/img/fdr-riso.webp" data-color="sage" data-spec="Arduino · C++ · sensors · 8 trials · 2 NASA reviews"><span class="no">A1</span><span class="t">Mars trash ejector</span></a></li>
+<li><a href="work/synth.html" data-track="1" data-line="An ESP32 instrument I’m designing from requirements to printed case. Hold a chord type, press one note, hear the whole chord." data-art="assets/img/synth-cutout.webp" data-color="pink" data-spec="ESP32 · I²S audio · I²C · OpenSCAD · Python"><span class="no">A2</span><span class="t">Pocket chord synth</span></a></li>
+<li><a href="work/signalscope.html" data-track="2" data-line="A live Parks on the Air map with NOAA solar data, a SQLite spot archive and a model that predicts which bands are open." data-art="" data-color="mustard" data-spec="JavaScript · SQLite · NOAA data · band model"><span class="no">A3</span><span class="t">SignalScope</span></a></li>
+      </ol></nav>
+      <nav class="tracklist" aria-label="Side B, leadership"><p class="box-head"><span>Side B · Led</span></p><ol>
+<li><a href="resume.html#leadership" data-track="3" data-line="Captained a 60+ member robotics team, raised $10,000 and founded Women in STEMinar, which grew from 70 to 100+ attendees." data-art="" data-color="aqua" data-spec="Engineering Inspiration Award · Dean’s List semifinalist"><span class="no">B1</span><span class="t">FRC 3624, captain</span></a></li>
+<li><a href="resume.html#experience" data-track="4" data-line="Evaluated AI prototypes with SQL and Python, pitched AI workflow strategy to the CIO, and taught 100+ staff how transformers work." data-art="" data-color="pink" data-spec="SQL · Python · summer 2025"><span class="no">B2</span><span class="t">OdysseyRe, AI intern</span></a></li>
+<li><a href="about.html" data-track="5" data-line="Composing Editor of RPI’s student newspaper. 8 tabloids laid out, a how-to guide for new composers, and my column, Burden of Proof." data-art="" data-color="mustard" data-spec="InDesign · layout · writing"><span class="no">B3</span><span class="t">The Polytechnic</span></a></li>
+<li><a href="about.html" data-track="6" data-line="New York State champion in Lincoln-Douglas, then a college NFA-LD title in my first semester. Coached 40+ debaters." data-art="" data-color="sage" data-spec="Lincoln-Douglas · NFA-LD · 1,200+ pages of prep"><span class="no">B4</span><span class="t">Debate</span></a></li>
+      </ol></nav>
+    </div>
+  </div>
 </section>
 
 </main>
@@ -66,7 +89,7 @@
   <div class="foot-main">
     <p class="foot-big">Anyaa Sachdev</p>
     <p>Open to summer 2027 internships in hardware, embedded systems and software.</p>
-    <p class="foot-links"><a href="mailto:sachda2@rpi.edu">sachda2@rpi.edu</a><a href="https://www.linkedin.com/in/anyaasachdev/">LinkedIn</a><a href="https://github.com/anyaasachdev">GitHub</a><a href="assets/anyaa-sachdev-resume.pdf">Résumé</a></p>
+    <p class="foot-links"><a href="mailto:sachda2@rpi.edu">sachda2@rpi.edu</a><a href="https://www.linkedin.com/in/anyaasachdev/">LinkedIn</a><a href="https://github.com/anyaasachdev">GitHub</a><a href="resume.html">Résumé</a><a href="contact.html">Contact</a></p>
   </div>
   <div class="foot-side">
     <div class="view" role="group" aria-label="How the site looks">
@@ -75,7 +98,7 @@
       <button type="button" data-view="flat" aria-pressed="false">Flat</button>
       <button type="button" data-view="a11y" aria-pressed="false">Accessible</button>
     </div>
-    <p class="fine">Vol. 1, No. 3. Set in Newsreader, Archivo and UnifrakturMaguntia, printed on pretend newsprint in Troy, New York. KE2JDL.</p>
+    <p class="fine">Vol. 1, No. 4. Set in Newsreader, Archivo and UnifrakturMaguntia, printed on pretend newsprint in Troy, New York. KE2JDL.</p>
   </div>
 </footer>
 

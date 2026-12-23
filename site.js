@@ -136,6 +136,15 @@ chatOpen.addEventListener('click', () => (chat.hidden ? openChat() : closeChat()
 document.getElementById('chatClose').addEventListener('click', closeChat);
 chat.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeChat(); });
 
+/* ---------- contact page ---------- */
+const copyBtn = document.getElementById('copyEmail');
+if (copyBtn) copyBtn.addEventListener('click', async () => {
+  const done = document.getElementById('copied');
+  try { await navigator.clipboard.writeText(copyBtn.dataset.email); done.textContent = 'Copied.'; }
+  catch (e) { done.textContent = 'Select the address above to copy it.'; }
+});
+document.querySelectorAll('[data-open-chat]').forEach((b) => b.addEventListener('click', () => openChat()));
+
 /* ---------- photo album ---------- */
 const lightbox = document.getElementById('lightbox');
 if (lightbox) {
@@ -173,11 +182,13 @@ function whenVisible(el) {
 
 /* ---------- now playing, shared by the 3d record and the flat one ---------- */
 const trackLinks = [...document.querySelectorAll('.tracklist a')];
-const tracks = trackLinks.map((a) => ({ no: a.querySelector('.no').textContent, title: a.querySelector('.t').textContent, href: a.getAttribute('href'), line: a.dataset.line, el: a }));
+const tracks = trackLinks.map((a) => ({ no: a.querySelector('.no').textContent, title: a.querySelector('.t').textContent, href: a.getAttribute('href'), line: a.dataset.line, art: a.dataset.art || '', color: a.dataset.color || 'sage', spec: a.dataset.spec || '', el: a }));
+const sideOf = (i) => (tracks[i] && tracks[i].no[0] === 'B' ? 1 : 0);
+const posInSide = (i) => tracks.slice(0, i).filter((t) => t.no[0] === tracks[i].no[0]).length;
 const trackHooks = [];
 let cur = 0, soundOn = false, audio = null;
 // one chord per track, a nod to the synth: C, F, A minor, G
-const CHORDS = [[261.63, 329.63, 392.0, 523.25], [174.61, 349.23, 440.0, 523.25], [220.0, 261.63, 329.63, 440.0], [196.0, 246.94, 293.66, 392.0]];
+const CHORDS = [[261.63, 329.63, 392.0, 523.25], [174.61, 349.23, 440.0, 523.25], [220.0, 261.63, 329.63, 440.0], [196.0, 246.94, 293.66, 392.0], [146.83, 293.66, 349.23, 440.0], [164.81, 329.63, 392.0, 493.88], [220.0, 277.18, 329.63, 440.0]];
 function chord(i) {
   try {
     audio = audio || new (window.AudioContext || window.webkitAudioContext)();
@@ -207,6 +218,15 @@ function setTrack(i, user) {
   if (no) no.textContent = t.no;
   if (title) { title.textContent = t.title; title.setAttribute('href', t.href); }
   if (line) line.textContent = t.line;
+  const spec = document.getElementById('npSpec'), open = document.getElementById('npOpen'), art = document.getElementById('npArt'), img = document.getElementById('npImg'), doodle = document.getElementById('npDoodle');
+  if (spec) spec.textContent = t.spec;
+  if (open) open.setAttribute('href', t.href);
+  if (art) {
+    art.setAttribute('href', t.href);
+    art.className = 'np-art ' + t.color;
+    if (t.art) { img.src = ROOT + t.art; img.hidden = false; doodle.hidden = true; img.classList.toggle('cut', t.art.includes('cutout')); }
+    else { img.hidden = true; doodle.hidden = false; }
+  }
   trackLinks.forEach((a, k) => a.classList.toggle('on', k === cur));
   trackHooks.forEach((f) => f(cur, user));
   if (user && soundOn) chord(cur);
@@ -222,7 +242,7 @@ if (tracks.length) {
   });
   // the flat record turns a quarter per track and the arm walks inward
   const vf = document.getElementById('vinylFlat'), af = document.getElementById('armFlat');
-  trackHooks.push((i) => { if (vf) vf.style.transform = `rotate(${i * 90}deg)`; if (af) af.style.setProperty('--arm', `${22 + i * 4}deg`); });
+  trackHooks.push((i) => { if (vf) { vf.style.transform = `rotate(${i * 90}deg)`; vf.classList.toggle('side-b', sideOf(i) === 1); } if (af) af.style.setProperty('--arm', `${22 + posInSide(i) * 4}deg`); });
   setTrack(0, false);
 }
 
@@ -287,7 +307,7 @@ async function startRecord() {
   const disc = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.6, 0.05, 128), [
     new THREE.MeshPhysicalMaterial({ color: 0x86b0c6, roughness: 0.3, clearcoat: 0.8, transparent: true, opacity: 0.92 }),
     new THREE.MeshPhysicalMaterial({ map: grooves, roughness: 0.32, clearcoat: 0.9, clearcoatRoughness: 0.2, transparent: true, opacity: 0.93 }),
-    new THREE.MeshPhysicalMaterial({ color: 0x86b0c6, transparent: true, opacity: 0.9 }),
+    new THREE.MeshPhysicalMaterial({ map: grooves, roughness: 0.32, clearcoat: 0.9, transparent: true, opacity: 0.93 }),
   ]);
   disc.castShadow = true;
   record.add(disc);
@@ -311,6 +331,24 @@ async function startRecord() {
   label.rotation.x = -Math.PI / 2;
   label.position.y = 0.028;
   record.add(label);
+  // side b label, on the underside
+  const lc2 = document.createElement('canvas');
+  lc2.width = lc2.height = 512;
+  const l2 = lc2.getContext('2d');
+  l2.fillStyle = '#f08ba8'; l2.beginPath(); l2.arc(256, 256, 256, 0, Math.PI * 2); l2.fill();
+  l2.strokeStyle = '#17181f'; l2.lineWidth = 4; l2.beginPath(); l2.arc(256, 256, 232, 0, Math.PI * 2); l2.stroke();
+  l2.fillStyle = '#17181f'; l2.textAlign = 'center';
+  l2.font = '58px UnifrakturMaguntia, serif'; l2.fillText('Anyaa Sachdev', 256, 180);
+  l2.font = '600 22px Archivo, sans-serif'; l2.fillText('SIDE B  ·  THINGS I LED', 256, 338);
+  l2.font = 'italic 40px Newsreader, serif'; l2.fillText('the people part', 256, 388);
+  l2.beginPath(); l2.arc(256, 256, 9, 0, Math.PI * 2); l2.fill();
+  const label2Tex = new THREE.CanvasTexture(lc2);
+  label2Tex.colorSpace = THREE.SRGBColorSpace;
+  const label2 = new THREE.Mesh(new THREE.CircleGeometry(0.92, 64), new THREE.MeshStandardMaterial({ map: label2Tex, roughness: 0.8 }));
+  label2.rotation.x = Math.PI / 2;
+  label2.position.y = -0.028;
+  record.add(label2);
+  let flipTarget = 0;
   const spindle = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.3, 16), new THREE.MeshStandardMaterial({ color: 0xcccccc, metalness: 1, roughness: 0.2 }));
   spindle.position.set(-0.2, 0.4, 0);
   scene.add(spindle);
@@ -338,7 +376,7 @@ async function startRecord() {
   weight.position.set(0, 0.05, -0.55);
   armPivot.add(weight);
   const armFor = (i) => -0.47 - 0.085 * i;
-  let armTarget = armFor(cur), armLift = 0;
+  let armTarget = armFor(posInSide(cur)), armLift = 0;
   armPivot.rotation.y = -0.12;
 
   // puffy chrome stars, like the ones you sent
@@ -361,7 +399,7 @@ async function startRecord() {
   });
 
   // when the track changes the needle lifts, moves to that track's groove and drops
-  trackHooks.push((i) => { armTarget = armFor(i); armLift = 1; });
+  trackHooks.push((i) => { armTarget = armFor(posInSide(i)); armLift = 1; flipTarget = sideOf(i) * Math.PI; });
 
   // spinning it changes tracks: every quarter turn you drag moves one track
   const STEP = 1.75;
@@ -405,6 +443,8 @@ async function startRecord() {
       speed += ((calm() ? 0 : base0) - speed) * 0.05;
       record.rotation.y -= speed * dt;
     }
+    record.rotation.x += (flipTarget - record.rotation.x) * (calm() ? 1 : 0.08);
+    record.position.y = 0.33 + Math.sin(Math.min(Math.abs(flipTarget - record.rotation.x), Math.PI) ) * 0.9;
     armPivot.rotation.y += (armTarget - armPivot.rotation.y) * 0.1;
     armLift += ((Math.abs(armTarget - armPivot.rotation.y) > 0.01 ? 1 : 0) - armLift) * 0.15;
     armPivot.rotation.x = -armLift * 0.06;
@@ -732,7 +772,7 @@ async function startEjector() {
   });
 }
 
-if (page === 'home') starters.push(startRecord);
+if (document.getElementById('record3d')) starters.push(startRecord);
 if (document.getElementById('eject3d')) starters.push(startEjector);
 if (document.getElementById('cad3d')) starters.push(startCad);
 setView(html.dataset.view || '3d', false);

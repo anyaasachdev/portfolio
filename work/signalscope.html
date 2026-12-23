@@ -34,8 +34,8 @@
   <nav class="site-nav" aria-label="Main">
     <a href="../work.html" aria-current="page">Work</a>
     <a href="../about.html">About</a>
-    <a href="../assets/anyaa-sachdev-resume.pdf">Résumé</a>
-    <a href="mailto:sachda2@rpi.edu">Contact</a>
+    <a href="../resume.html">Résumé</a>
+    <a href="../contact.html">Contact</a>
   </nav>
 </header>
 <main id="main">
@@ -48,10 +48,10 @@
     <h1>SignalScope</h1>
     <p class="lede">A live map of Parks on the Air activations, with band and solar conditions beside it.</p>
     <p class="byline">By <b>Anyaa Sachdev</b></p>
-    <dl class="facts"><div><dt>Role</dt><dd>Designer and developer</dd></div><div><dt>When</dt><dd>Nov 2026</dd></div><div><dt>Built with</dt><dd>JavaScript, live public data, maps</dd></div><div><dt>Why</dt><dd>I’m a licensed ham, KE2JDL</dd></div></dl>
+    <dl class="facts"><div><dt>Role</dt><dd>Designer and developer</dd></div><div><dt>When</dt><dd>Nov 2026</dd></div><div><dt>Built with</dt><dd>JavaScript, SQLite, NOAA solar data, maps</dd></div><div><dt>Why</dt><dd>I’m a licensed ham, KE2JDL</dd></div></dl>
   </header>
   <figure class="photo-block mustard radio-art"><svg viewBox="0 0 400 220" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" filter="url(#wobble)"><path d="M200 190 L200 80"/><path d="M168 205 L200 80 L232 205"/><path d="M176 172 L224 172"/><path d="M160 64 C 180 40, 220 40, 240 64"/><path d="M130 46 C 166 4, 234 4, 270 46"/><path d="M100 28 C 150 -30, 250 -30, 300 28"/></g><circle cx="200" cy="78" r="8" fill="currentColor"/></svg><figcaption>Screenshots coming once the next version is up.</figcaption></figure>
-  <div class="case-body"><section class="case-sec"><h2>Why I built it</h2><p>I hold a General class amateur radio license, and I kept wanting one place that showed who was activating a park right now and which bands were actually open.</p></section><section class="case-sec"><h2>What it does</h2><p>It pulls live activation spots onto a map and shows band and solar conditions next to them, so you can see at a glance where to listen.</p></section></div>
+  <div class="case-body"><section class="case-sec"><h2>Why I built it</h2><p>I hold a General class amateur radio license, and I kept wanting one place that showed who was activating a park right now and which bands were actually open.</p></section><section class="case-sec"><h2>What it does</h2><p>It pulls live activation spots onto a map with distance and bearing from you, shows NOAA solar data beside them, and archives every spot in SQLite. A model trained on Reverse Beacon Network data predicts which bands are open, so you can see at a glance where to listen.</p></section></div>
   <nav class="next" aria-label="Next project"><span>next track</span><a href="../work/synth.html">Pocket chord synth →</a></nav>
 </article>
 </main>
@@ -60,7 +60,7 @@
   <div class="foot-main">
     <p class="foot-big">Anyaa Sachdev</p>
     <p>Open to summer 2027 internships in hardware, embedded systems and software.</p>
-    <p class="foot-links"><a href="mailto:sachda2@rpi.edu">sachda2@rpi.edu</a><a href="https://www.linkedin.com/in/anyaasachdev/">LinkedIn</a><a href="https://github.com/anyaasachdev">GitHub</a><a href="../assets/anyaa-sachdev-resume.pdf">Résumé</a></p>
+    <p class="foot-links"><a href="mailto:sachda2@rpi.edu">sachda2@rpi.edu</a><a href="https://www.linkedin.com/in/anyaasachdev/">LinkedIn</a><a href="https://github.com/anyaasachdev">GitHub</a><a href="../resume.html">Résumé</a><a href="../contact.html">Contact</a></p>
   </div>
   <div class="foot-side">
     <div class="view" role="group" aria-label="How the site looks">
@@ -69,7 +69,7 @@
       <button type="button" data-view="flat" aria-pressed="false">Flat</button>
       <button type="button" data-view="a11y" aria-pressed="false">Accessible</button>
     </div>
-    <p class="fine">Vol. 1, No. 3. Set in Newsreader, Archivo and UnifrakturMaguntia, printed on pretend newsprint in Troy, New York. KE2JDL.</p>
+    <p class="fine">Vol. 1, No. 4. Set in Newsreader, Archivo and UnifrakturMaguntia, printed on pretend newsprint in Troy, New York. KE2JDL.</p>
   </div>
 </footer>
 
