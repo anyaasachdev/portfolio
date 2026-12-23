@@ -18,17 +18,21 @@
 </head>
 <body class="work">
 <a class="skip" href="#main">Skip to content</a>
-<button type="button" class="a11y-top" data-a11y-toggle aria-pressed="false">Accessible view</button>
 <header class="site-head">
+  <div class="utility">
+    <button type="button" class="ask-open" id="chatOpen" aria-expanded="false" aria-controls="chat"><img src="../assets/img/headshot.webp" alt="" width="40" height="40"><span><span class="ask-q">Questions? </span>Ask Anyaa bot!</span></button>
+    <button type="button" class="a11y-top" data-a11y-toggle aria-pressed="false">Accessible view</button>
+  </div>
   <a class="mark" href="../index.html">Anyaa Sachdev<svg class="star" viewBox="0 0 60 60" aria-hidden="true"><path d="M30 2 C 32 22, 38 28, 58 30 C 38 32, 32 38, 30 58 C 28 38, 22 32, 2 30 C 22 28, 28 22, 30 2Z"/></svg></a>
-  <nav aria-label="Main">
-    <a href="../work.html" aria-current="page">Work</a>
-    <a href="../about.html">About</a>
-    <a href="../resume.html">Résumé</a>
-    <a href="../contact.html">Contact</a>
-  </nav>
-  <button type="button" class="ask-open" id="chatOpen" aria-expanded="false" aria-controls="chat"><img src="../assets/img/headshot.webp" alt="" width="40" height="40"><span><span class="ask-q">Questions? </span>Ask Anyaa bot!</span></button>
 </header>
+<nav class="section-nav" aria-label="Main">
+  <a href="../index.html">Front page</a>
+  <a href="../work.html" aria-current="page">Work</a>
+  <a href="../news.html">News</a>
+  <a href="../about.html">About</a>
+  <a href="../resume.html">Résumé</a>
+  <a href="../contact.html">Contact</a>
+</nav>
 <main id="main">
 
 <article class="case">
@@ -40,7 +44,7 @@
     <dl class="facts-bar"><div><dt>My role</dt><dd>Team lead, electrical lead, all control code</dd></div><div><dt>Built with</dt><dd>Arduino Nano, C++, servo, limit switch, VL53L1X distance sensor, OLED, NeoPixels</dd></div><div><dt>Result</dt><dd>NASA kept the prototype after the Final Design Review</dd></div></dl>
   </header>
   <figure class="hero-pic"><img src="../assets/img/wos/final-annotated.webp" alt="The final Mars trash ejector prototype, a blue 3D printed case, labeled: LED strip, electronics panel, OLED screen, button, crank for manual redundancy, ejection chamber, hinge, loading chamber, limit switch, barrel lock, servo and round external hatch" width="1440" height="834"><figcaption>The final prototype. Orange labels are parts inside the case.</figcaption></figure>
-  <div class="case-body"><section class="case-sec"><h2>Results</h2><ul class="plain results"><li><b>NASA kept the prototype</b> after the Final Design Review in Houston and may use the design.</li><li><b>3 NASA design reviews</b> (December, March, April) and 5 rounds of mentor feedback.</li><li><b>8 test runs</b>, averaging 0.33 m of travel at 0.91 m/s.</li></ul></section><section class="case-sec"><h2>The team in Houston</h2><figure class="riso ink"><img src="../assets/img/fdr-riso.webp" alt="My NASA HUNCH team with NASA astronaut candidate Erin Overcash in front of a rocket in Houston" width="1100" height="825"><figcaption>With NASA astronaut candidate Erin Overcash at the Final Design Review.</figcaption></figure></section><section class="case-sec"><h2>What I built</h2><p>I owned the airlock electronics end to end: the wiring, every solder joint, the sensors and all of the control code. One button press runs the whole cycle: depressurize, open the outer hatch, eject, close, repressurize.</p><p>A time-of-flight distance sensor checks that there’s trash in the chamber before a cycle starts, and checks again afterward that it actually left. At startup the board tests its own LEDs, screen and sensor, and flashes a color code if one isn’t working.</p></section><section class="case-sec"><h2>The safety interlock</h2><p>A limit switch on the inner hatch has to read closed before a cycle can start. If it doesn’t, the LEDs flash red and the screen says HATCH OPEN. During a cycle every wait checks the switch every 10 ms, and if the hatch opens, the cycle aborts, the servo stops and the screen says CYCLE ABORTED. After the outer hatch closes, the switch has to read closed again within five seconds or the screen shows a hatch error.</p></section><section class="case-sec wide"><h2>The cycle</h2><ol class="cycle-list">
+  <div class="case-body"><section class="case-sec"><h2>Results</h2><ul class="plain results"><li><b>NASA kept the prototype</b> after the Final Design Review in Houston and may use the design. Astronaut candidate Erin Overcash called ours one of the best presentations she’d seen.</li><li><b>3 NASA design reviews</b> (December, March, April) and 5 rounds of mentor feedback.</li><li><b>8 test runs</b>, averaging 0.33 m of travel at 0.91 m/s.</li></ul></section><section class="case-sec"><h2>The team in Houston</h2><figure class="photo"><img src="../assets/img/fdr-color.webp" alt="My NASA HUNCH team with NASA astronaut candidate Erin Overcash in front of a rocket in Houston" width="1400" height="1050"><figcaption>With NASA astronaut candidate Erin Overcash at the Final Design Review. She told us ours was one of the best presentations she’d seen.</figcaption></figure></section><section class="case-sec"><h2>What I built</h2><p>I owned the airlock electronics end to end: the wiring, every solder joint, the sensors and all of the control code. One button press runs the whole cycle: depressurize, open the outer hatch, eject, close, repressurize.</p><p>A time-of-flight distance sensor checks that there’s trash in the chamber before a cycle starts, and checks again afterward that it actually left. At startup the board tests its own LEDs, screen and sensor, and flashes a color code if one isn’t working.</p></section><section class="case-sec"><h2>The safety interlock</h2><p>A limit switch on the inner hatch has to read closed before a cycle can start. If it doesn’t, the LEDs flash red and the screen says HATCH OPEN. During a cycle every wait checks the switch every 10 ms, and if the hatch opens, the cycle aborts, the servo stops and the screen says CYCLE ABORTED. After the outer hatch closes, the switch has to read closed again within five seconds or the screen shows a hatch error.</p></section><section class="case-sec wide"><h2>The cycle</h2><ol class="cycle-list">
   <li><i style="--c:#2f6bff"></i><b>Ready</b> Load the trash, unlock the outer latch, close and bolt the inner hatch.</li>
   <li><i style="--c:#2bd7e6"></i><b>Check</b> The distance sensor must see trash and the limit switch must read the inner hatch closed. If either fails, the screen says why.</li>
   <li><i style="--c:#ff8a1f"></i><b>Depressurize</b> The chamber simulates letting its air out.</li>

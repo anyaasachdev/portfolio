@@ -18,21 +18,25 @@
 </head>
 <body class="about">
 <a class="skip" href="#main">Skip to content</a>
-<button type="button" class="a11y-top" data-a11y-toggle aria-pressed="false">Accessible view</button>
 <header class="site-head">
+  <div class="utility">
+    <button type="button" class="ask-open" id="chatOpen" aria-expanded="false" aria-controls="chat"><img src="assets/img/headshot.webp" alt="" width="40" height="40"><span><span class="ask-q">Questions? </span>Ask Anyaa bot!</span></button>
+    <button type="button" class="a11y-top" data-a11y-toggle aria-pressed="false">Accessible view</button>
+  </div>
   <a class="mark" href="index.html">Anyaa Sachdev<svg class="star" viewBox="0 0 60 60" aria-hidden="true"><path d="M30 2 C 32 22, 38 28, 58 30 C 38 32, 32 38, 30 58 C 28 38, 22 32, 2 30 C 22 28, 28 22, 30 2Z"/></svg></a>
-  <nav aria-label="Main">
-    <a href="work.html">Work</a>
-    <a href="about.html" aria-current="page">About</a>
-    <a href="resume.html">Résumé</a>
-    <a href="contact.html">Contact</a>
-  </nav>
-  <button type="button" class="ask-open" id="chatOpen" aria-expanded="false" aria-controls="chat"><img src="assets/img/headshot.webp" alt="" width="40" height="40"><span><span class="ask-q">Questions? </span>Ask Anyaa bot!</span></button>
 </header>
+<nav class="section-nav" aria-label="Main">
+  <a href="index.html">Front page</a>
+  <a href="work.html">Work</a>
+  <a href="news.html">News</a>
+  <a href="about.html" aria-current="page">About</a>
+  <a href="resume.html">Résumé</a>
+  <a href="contact.html">Contact</a>
+</nav>
 <main id="main">
 
 <section class="about-top">
-  <figure class="riso pink portrait dots"><img src="assets/img/portrait-riso-cut.webp" alt="Anyaa Sachdev" width="750" height="810"></figure>
+  <figure class="photo portrait"><img src="assets/img/portrait-color.webp" alt="Anyaa Sachdev" width="750" height="900"></figure>
   <div>
     <h1>Hi, I’m Anyaa.</h1>
     <p class="lede">I’m a first-year at RPI double-majoring in Electrical Engineering and Computer and Systems Engineering, with minors in Strategic Communication and Quantum Computing, and a 4.0 after my first semester.</p>
@@ -43,8 +47,8 @@
 <section class="now" aria-labelledby="now-head">
   <h2 class="sec" id="now-head">Right now, December 2026</h2>
   <div class="now-grid">
-    <div><h3>The Polytechnic</h3><p>Composing Editor of RPI’s student paper. I lay out the pages, 8 tabloids so far, and write <i>Burden of Proof</i>, a tech policy column on who holds power and who checks it. <a href="https://poly.rpi.edu/opinion/2026/11/distrust-is-not-a-reason-to-disappear">My first column</a>.</p></div>
-    <div><h3>Debate</h3><p>New York State Lincoln-Douglas champion in 2025. In December I championed the novice NFA-LD division at Hampden-Sydney’s Tiger Den Invitational, a national circuit tournament and my first college tournament.</p></div>
+    <div><h3>The Polytechnic</h3><p>Composing Editor of RPI’s student paper. I lead design and production of the print edition, 8 issues so far, and write <i>Burden of Proof</i>, a tech policy column on who holds power and who checks it. <a href="https://poly.rpi.edu/opinion/2026/11/distrust-is-not-a-reason-to-disappear">My first column</a>.</p></div>
+    <div><h3>Debate</h3><p>New York State Lincoln-Douglas champion in 2025. In December I became a college debate national circuit champion in novice Lincoln-Douglas at Hampden-Sydney’s Tiger Den Invitational, my first college tournament.</p></div>
     <div><h3>Radio</h3><p>General class amateur radio license, KE2JDL. I’m in W2SZ, RPI’s radio club, and built SignalScope for it.</p></div>
     <div><h3>Also</h3><p>NYSSMA Level 6 clarinetist, Indian Student Association member, and author of <a href="https://www.amazon.com/Ode-You-Anyaa-Sachdev/dp/B0F1X7HSMZ"><i>An Ode to You</i></a>.</p></div>
   </div>
@@ -52,7 +56,7 @@
 
 <section aria-labelledby="pics-head">
   <h2 class="sec" id="pics-head">Photos</h2>
-  <div class="strip"><div class="strip-row"><button type="button" class="pic riso ink" style="flex:1.390" data-cap="In the pits with my robotics team"><img src="assets/img/frc-arm-riso.webp" data-full="assets/img/frc-arm.webp" alt="Working on the robot’s arm in the pits" width="802" height="577" loading="lazy"><span class="pic-cap">In the pits with my robotics team</span></button><button type="button" class="pic riso ink" style="flex:2.110" data-cap="Women in STEMinar, which I founded"><img src="assets/img/steminar-riso.webp" data-full="assets/img/steminar.webp" alt="Speaking at Women in STEMinar" width="1169" height="554" loading="lazy"><span class="pic-cap">Women in STEMinar, which I founded</span></button><button type="button" class="pic riso pink" style="flex:1.396" data-cap="New York State champion, varsity LD"><img src="assets/img/vld-riso.webp" alt="Holding my New York State debate champion plaque next to a teammate" width="1100" height="788" loading="lazy"><span class="pic-cap">New York State champion, varsity LD</span></button></div></div>
+  <div class="strip"><div class="strip-row"><button type="button" class="pic plain" style="flex:1.333" data-cap="NASA HUNCH Final Design Review in Houston"><img src="assets/img/fdr-color.webp" alt="My NASA HUNCH team with NASA astronaut candidate Erin Overcash in Houston" width="1400" height="1050" loading="lazy"><span class="pic-cap">NASA HUNCH Final Design Review in Houston</span></button><button type="button" class="pic plain" style="flex:1.396" data-cap="New York State champion, varsity Lincoln-Douglas"><img src="assets/img/vld-color.webp" alt="Holding my New York State debate champion plaque next to a teammate" width="1400" height="1003" loading="lazy"><span class="pic-cap">New York State champion, varsity Lincoln-Douglas</span></button></div><div class="strip-row"><button type="button" class="pic plain" style="flex:1.390" data-cap="In the pits with FRC 3624"><img src="assets/img/frc-arm.webp" alt="Working on the robot’s arm in the pits" width="802" height="577" loading="lazy"><span class="pic-cap">In the pits with FRC 3624</span></button><button type="button" class="pic plain" style="flex:2.110" data-cap="Women in STEMinar, which I founded"><img src="assets/img/steminar.webp" alt="Speaking at a podium at Women in STEMinar" width="1169" height="554" loading="lazy"><span class="pic-cap">Women in STEMinar, which I founded</span></button></div><div class="strip-row"><button type="button" class="pic plain" style="flex:1.003" data-cap="NCFL Grand Nationals, Public Forum"><img src="assets/img/ncfl-color.webp" alt="With my Public Forum partner at NCFL Grand Nationals, both holding medals" width="1200" height="1196" loading="lazy"><span class="pic-cap">NCFL Grand Nationals, Public Forum</span></button><button type="button" class="pic plain" style="flex:1.903" data-cap="Talking judges through our robot"><img src="assets/img/frc-judges.webp" alt="Explaining our robot to judges in the pits" width="959" height="504" loading="lazy"><span class="pic-cap">Talking judges through our robot</span></button></div></div>
 </section>
 
 <dialog class="lightbox" id="lightbox" aria-label="Photo">
