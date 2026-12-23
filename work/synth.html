@@ -4,34 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pocket chord synth | Anyaa Sachdev</title>
-<meta name="description" content="A chord instrument small enough to use in bed. Hold a chord type, press one note, and the whole chord plays.">
+<meta name="description" content="A chord instrument small enough to carry anywhere. Hold a chord type, press one note, and the whole chord plays. I’m designing it the way an engineer should: requirements, block diagram, parts, schematic, then the case.">
 <meta name="theme-color" content="#f1ebdf">
 <meta property="og:title" content="Pocket chord synth | Anyaa Sachdev">
-<meta property="og:description" content="A chord instrument small enough to use in bed. Hold a chord type, press one note, and the whole chord plays.">
+<meta property="og:description" content="A chord instrument small enough to carry anywhere. Hold a chord type, press one note, and the whole chord plays. I’m designing it the way an engineer should: requirements, block diagram, parts, schematic, then the case.">
 <link rel="icon" href="../assets/star.svg" type="image/svg+xml">
 <link rel="manifest" href="../site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Newsreader:ital,opsz,wght@0,6..72,400..800;1,6..72,400..600&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400..700&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..500&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../styles.css">
-<script>(function(){var s=null;try{s=localStorage.getItem('view')}catch(e){}var calm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;document.documentElement.dataset.view=s||(calm?'flat':'3d')})();</script>
+<script>try{if(localStorage.getItem('text')==='large')document.documentElement.dataset.text='large'}catch(e){}</script>
 </head>
-<body data-page="work" class="work">
-<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-  <defs>
-    <filter id="wobble"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter>
-  </defs>
-  <symbol id="star" viewBox="0 0 100 100"><path d="M50.1 20.9 Q60.2 11.3 62.9 23.8 Q65.7 36.3 80.4 42.9 Q95.1 49.5 83.2 55.1 Q71.3 60.7 71.1 73.5 Q70.9 86.3 58.0 77.0 Q45.1 67.6 33.5 71.6 Q22.0 75.5 24.8 63.5 Q27.6 51.4 18.8 38.7 Q9.9 26.0 25.0 28.2 Q40.0 30.4 50.1 20.9Z"/></symbol>
-  <symbol id="star2" viewBox="0 0 100 100"><path d="M36.9 19.9 Q40.6 6.7 49.3 18.7 Q58.0 30.7 70.9 31.7 Q83.9 32.7 75.5 43.0 Q67.2 53.4 71.9 65.4 Q76.5 77.4 65.6 73.5 Q54.6 69.6 41.5 75.9 Q28.4 82.2 29.8 71.3 Q31.2 60.5 19.9 48.7 Q8.5 36.8 20.9 34.9 Q33.3 33.0 36.9 19.9Z"/></symbol>
-  <symbol id="arrow" viewBox="0 0 120 80"><path d="M6 14 C 30 6, 62 10, 78 30 S 92 62, 108 66" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M94 56 L108 66 L92 72" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="loop" viewBox="0 0 200 80"><path d="M14 44 C 10 18, 70 6, 120 10 C 172 14, 196 30, 186 50 C 176 70, 100 76, 52 70 C 24 66, 8 56, 20 40 C 30 28, 60 22, 92 22" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
-  <symbol id="squiggle" viewBox="0 0 200 20"><path d="M4 12 C 20 2, 30 18, 46 10 S 72 4, 88 12 S 116 18, 132 9 S 160 4, 176 12 S 192 14, 196 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
-  <symbol id="sparkle" viewBox="0 0 60 60"><path d="M30 4 C 32 22, 38 28, 56 30 C 38 32, 32 38, 30 56 C 28 38, 22 32, 4 30 C 22 28, 28 22, 30 4Z" fill="currentColor"/></symbol>
-</defs></svg>
+<body class="work">
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-head">
-  <a class="mark" href="../index.html" aria-label="Anyaa Sachdev, home"><svg class="ink-star" aria-hidden="true"><use href="#star"/></svg><span>Anyaa Sachdev</span></a>
-  <nav class="site-nav" aria-label="Main">
+  <a class="mark" href="../index.html">Anyaa Sachdev<svg class="star" viewBox="0 0 100 100" aria-hidden="true"><path d="M50.1 20.9 Q60.2 11.3 62.9 23.8 Q65.7 36.3 80.4 42.9 Q95.1 49.5 83.2 55.1 Q71.3 60.7 71.1 73.5 Q70.9 86.3 58.0 77.0 Q45.1 67.6 33.5 71.6 Q22.0 75.5 24.8 63.5 Q27.6 51.4 18.8 38.7 Q9.9 26.0 25.0 28.2 Q40.0 30.4 50.1 20.9Z"/></svg></a>
+  <nav aria-label="Main">
     <a href="../work.html" aria-current="page">Work</a>
     <a href="../about.html">About</a>
     <a href="../resume.html">Résumé</a>
@@ -40,63 +29,25 @@
 </header>
 <main id="main">
 
-<article class="case pink">
-  <div class="folio inner"><span>Anyaa Sachdev</span><span>Section A, Work</span><span>Page A2</span></div>
-  <a class="back" href="../work.html">← All work</a>
+<article class="case">
+  <a class="back" href="../work.html">← Work</a>
   <header class="case-head">
-    <p class="kicker">Hardware, in progress</p>
+    <p class="kicker">Hardware · in progress</p>
     <h1>Pocket chord synth</h1>
-    <p class="lede">A chord instrument small enough to use in bed. Hold a chord type, press one note, and the whole chord plays.</p>
-    <p class="byline">By <b>Anyaa Sachdev</b></p>
-    <dl class="facts"><div><dt>Role</dt><dd>Designer and builder</dd></div><div><dt>When</dt><dd>Dec 2026 to now</dd></div><div><dt>Built with</dt><dd>ESP32, I²S, I²C, OpenSCAD, Python</dd></div><div><dt>Status</dt><dd>Case and wiring designed, first prototype next</dd></div></dl>
+    <p class="lede">A chord instrument small enough to carry anywhere. Hold a chord type, press one note, and the whole chord plays. I’m designing it the way an engineer should: requirements, block diagram, parts, schematic, then the case.</p>
+    <dl class="facts-bar"><div><dt>Role</dt><dd>Designer and builder</dd></div><div><dt>Built with</dt><dd>ESP32, I²S audio, I²C, OpenSCAD, Python</dd></div><div><dt>Status</dt><dd>Case and wiring designed, first prototype next</dd></div></dl>
   </header>
-  <figure class="cad">
-    <div class="cad-3d" id="cad3d" aria-hidden="true">
-      <div class="cad-ui">
-        <button type="button" id="explode" aria-pressed="false">Explode it</button>
-        <span class="cad-hint">drag to turn it</span>
-      </div>
-    </div>
-    <img class="cad-flat" src="../assets/img/synth-render.webp" alt="CAD render of the synth: a 218 by 120 mm case with a screen, six chord buttons, seven white keys, five black keys and four knobs" width="1200" height="750">
-    <figcaption>The real case model, the same file I’ll print. 218 × 120 × 28 mm.</figcaption>
-  </figure>
-  <div class="case-body"><section class="case-sec"><h2>Why I’m building it</h2><p>I wanted an instrument I could carry anywhere, and I wanted to design one the way an engineer should: requirements first, then a block diagram, parts, schematic, prototype, and only then the case.</p></section><section class="case-sec"><h2>What’s inside</h2><ul class="plain-list"><li><b>ESP32 board with a 2.8 inch touchscreen</b> runs everything and shows the chord name.</li><li><b>TLV320DAC3100</b> drives headphones and the speaker from one chip.</li><li><b>TCA8418</b> scans a diode key matrix for the 12 keys and 6 chord buttons.</li><li><b>MCP23017</b> reads four rotary encoders and wakes the ESP32 with one interrupt.</li></ul></section><section class="case-sec"><h2>The hard part</h2><p>The screen board leaves only a handful of free pins. I gave up the SD card and serial printing so audio, I²C and the knob interrupt all fit, and moved every input onto two I²C chips.</p><p>A Python script holds every case dimension and checks that no two parts collide before anything is printed. The model above comes straight from it.</p></section><section class="case-sec"><h2>Next</h2><p>Wire the first prototype: hold maj, press C, hear a C major chord.</p></section></div>
-  <nav class="next" aria-label="Next project"><span>next track</span><a href="../work/mars-trash-ejector.html">Mars trash ejector →</a></nav>
+  <figure class="hero-pic"><img src="../assets/img/synth-render.webp" alt="CAD render of the synth: a 218 by 120 mm case with a screen, six chord buttons, seven white keys, five black keys and four knobs" width="1200" height="750"><figcaption>The real case model, the same file I’ll print. 218 × 120 × 28 mm.</figcaption></figure>
+<p class="model-open"><button type="button" class="btn alt" data-model="cad" aria-controls="cadModel">Spin the CAD in 3D</button></p>
+<div class="model" id="cadModel" hidden><div class="cad-3d" id="cad3d" aria-hidden="true"><div class="cad-ui"><button type="button" id="explode" aria-pressed="false">Explode it</button><span class="cad-hint">drag to turn it</span></div></div><p class="model-fail">The 3D model couldn’t load in this browser.</p></div>
+  <div class="case-body"><section class="case-sec"><h2>What’s inside</h2><ul class="plain"><li><b>ESP32 board with a 2.8 inch touchscreen</b> runs everything and shows the chord name.</li><li><b>TLV320DAC3100</b> drives headphones and the speaker from one chip.</li><li><b>TCA8418</b> scans a diode key matrix for 12 keys and 6 chord buttons.</li><li><b>MCP23017</b> reads four rotary encoders and wakes the ESP32 with one interrupt.</li></ul></section><section class="case-sec"><h2>The hard part</h2><p>The screen board leaves only a handful of free pins. I gave up the SD card and serial printing so audio, I²C and the knob interrupt all fit, and moved every input onto two I²C chips.</p><p>A Python script holds every case dimension and checks that no two parts collide before anything is printed.</p></section><section class="case-sec"><h2>Next</h2><p>Wire the first prototype: hold major, press C, hear a C major chord.</p></section></div>
+  <nav class="next" aria-label="Next project"><a href="../work/signalscope.html">Next: SignalScope →</a></nav>
 </article>
 </main>
 <footer class="site-foot">
-  <svg class="sparkle" viewBox="0 0 60 60" aria-hidden="true"><path d="M30 2 C 32 22, 38 28, 58 30 C 38 32, 32 38, 30 58 C 28 38, 22 32, 2 30 C 22 28, 28 22, 30 2Z" fill="currentColor"/></svg>
-  <div class="foot-main">
-    <p class="foot-big">Anyaa Sachdev</p>
-    <p>Open to summer 2027 internships in hardware, embedded systems and software.</p>
-    <p class="foot-links"><a href="mailto:sachda2@rpi.edu">sachda2@rpi.edu</a><a href="https://www.linkedin.com/in/anyaasachdev/">LinkedIn</a><a href="https://github.com/anyaasachdev">GitHub</a><a href="../resume.html">Résumé</a><a href="../contact.html">Contact</a></p>
-  </div>
-  <div class="foot-side">
-    <div class="view" role="group" aria-label="How the site looks">
-      <span>View</span>
-      <button type="button" data-view="3d" aria-pressed="false">3D</button>
-      <button type="button" data-view="flat" aria-pressed="false">Flat</button>
-      <button type="button" data-view="a11y" aria-pressed="false">Accessible</button>
-    </div>
-    <p class="fine">Vol. 1, No. 4. Set in Newsreader, Archivo and UnifrakturMaguntia, printed on pretend newsprint in Troy, New York. KE2JDL.</p>
-  </div>
+  <p><a href="mailto:sachda2@rpi.edu">sachda2@rpi.edu</a><a href="https://www.linkedin.com/in/anyaasachdev/">LinkedIn</a><a href="https://github.com/anyaasachdev">GitHub</a><a href="../assets/anyaa-sachdev-resume.pdf">Résumé PDF</a></p>
+  <p>Troy, New York · KE2JDL <button type="button" id="bigText" aria-pressed="false">Larger text</button></p>
 </footer>
-
-<button type="button" class="chat-open" id="chatOpen" aria-expanded="false" aria-controls="chat"><img src="../assets/img/portrait-riso.webp" alt="" width="36" height="36"><span><b>Ask the editor</b><i>questions about my work</i></span></button>
-<section class="chat" id="chat" role="dialog" aria-labelledby="chatTitle" hidden>
-  <header>
-    <img src="../assets/img/portrait-riso.webp" alt="" width="44" height="53">
-    <div><h2 id="chatTitle">Ask the editor</h2><p>Your questions about my work, answered by me</p></div>
-    <button type="button" class="chat-close" id="chatClose" aria-label="Close chat">×</button>
-  </header>
-  <div class="chat-log" id="chatLog" aria-live="polite"></div>
-  <div class="chat-topics" id="chatTopics" aria-label="Suggested questions"></div>
-  <form class="chat-form" id="chatForm">
-    <label for="chatInput" class="sr-only">Ask a question</label>
-    <input id="chatInput" autocomplete="off" placeholder="Type a question">
-    <button type="submit">Ask</button>
-  </form>
-</section>
 <script>window.ROOT = '../';</script>
 <script type="importmap">{ "imports": { "three": "../assets/vendor/three.module.min.js" } }</script>
 <script type="module" src="../site.js"></script>
