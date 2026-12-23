@@ -18,6 +18,7 @@
 </head>
 <body class="work">
 <a class="skip" href="#main">Skip to content</a>
+<button type="button" class="a11y-top" data-a11y-toggle aria-pressed="false">Accessible view</button>
 <header class="site-head">
   <a class="mark" href="../index.html">Anyaa Sachdev<svg class="star" viewBox="0 0 60 60" aria-hidden="true"><path d="M30 2 C 32 22, 38 28, 58 30 C 38 32, 32 38, 30 58 C 28 38, 22 32, 2 30 C 22 28, 28 22, 30 2Z"/></svg></a>
   <nav aria-label="Main">
@@ -26,6 +27,7 @@
     <a href="../resume.html">Résumé</a>
     <a href="../contact.html">Contact</a>
   </nav>
+  <button type="button" class="ask-open" id="chatOpen" aria-expanded="false" aria-controls="chat"><img src="../assets/img/headshot.webp" alt="" width="40" height="40"><span><span class="ask-q">Questions? </span>Ask Anyaa bot!</span></button>
 </header>
 <main id="main">
 
@@ -106,13 +108,12 @@ distanceIndex = (distanceIndex + 1) % NUM_READINGS;</code></pre><figcaption>If t
 </main>
 <footer class="site-foot">
   <p><a href="mailto:sachda2@rpi.edu">sachda2@rpi.edu</a><a href="https://www.linkedin.com/in/anyaasachdev/">LinkedIn</a><a href="https://github.com/anyaasachdev">GitHub</a><a href="../assets/anyaa-sachdev-resume.pdf">Résumé PDF</a></p>
-  <p>Set in Newsreader and Archivo under a UnifrakturMaguntia flag, laid out like a Poly tabloid. <button type="button" id="a11yView" aria-pressed="false">Accessible view</button></p>
+  <p>Set in Newsreader and Archivo under a UnifrakturMaguntia flag, laid out like a Poly tabloid. <button type="button" class="a11y-toggle" data-a11y-toggle aria-pressed="false">Accessible view</button></p>
 </footer>
 
-<button type="button" class="ask-open" id="chatOpen" aria-expanded="false" aria-controls="chat">Ask me something</button>
 <section class="chat" id="chat" role="dialog" aria-labelledby="chatTitle" hidden>
   <header>
-    <h2 id="chatTitle">Ask me something</h2>
+    <h2 id="chatTitle">Ask Anyaa bot</h2>
     <button type="button" class="chat-close" id="chatClose" aria-label="Close">×</button>
   </header>
   <div class="chat-log" id="chatLog" aria-live="polite"></div>

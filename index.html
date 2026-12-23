@@ -18,6 +18,7 @@
 </head>
 <body class="home">
 <a class="skip" href="#main">Skip to content</a>
+<button type="button" class="a11y-top" data-a11y-toggle aria-pressed="false">Accessible view</button>
 <header class="site-head home-head">
   
   <nav aria-label="Main">
@@ -26,6 +27,7 @@
     <a href="resume.html">Résumé</a>
     <a href="contact.html">Contact</a>
   </nav>
+  <button type="button" class="ask-open" id="chatOpen" aria-expanded="false" aria-controls="chat"><img src="assets/img/headshot.webp" alt="" width="40" height="40"><span><span class="ask-q">Questions? </span>Ask Anyaa bot!</span></button>
 </header>
 <main id="main">
 
@@ -39,14 +41,14 @@
     <p class="kicker">NASA HUNCH · senior year of high school</p>
     <h2><a href="work/mars-trash-ejector.html">NASA kept the airlock I wired</a></h2>
     <p class="deck">I led our team of four to NASA’s Final Design Review in Houston with a working trash airlock for a crewed spacecraft. Sophia built the airlock’s chassis; I did all of its electronics and code, including a hatch interlock checked every 10 ms.</p>
-    <a class="lead-pic" href="work/mars-trash-ejector.html" tabindex="-1" aria-hidden="true"><figure class="riso ink dots"><img src="assets/img/fdr-riso.webp" alt="" width="1100" height="825"></figure><svg class="me-mark" viewBox="0 0 120 90" aria-hidden="true"><text x="2" y="26">me</text><path d="M40 22 C 62 20, 82 34, 96 62" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M84 58 L97 66 L100 51" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><img class="cutout" src="assets/img/wos/final-cutout.webp" alt="" width="910" height="577"></a>
-    <p class="cap lead-cap">Our team with NASA astronaut candidate Erin Overcash in Houston (that’s me), and the final build. Everything electrical in it is mine.</p>
+    <a class="lead-pic" href="work/mars-trash-ejector.html" tabindex="-1" aria-hidden="true"><figure class="riso ink dots"><img src="assets/img/fdr-riso.webp" alt="" width="1100" height="825"></figure><img class="cutout" src="assets/img/wos/final-cutout.webp" alt="" width="910" height="577"></a>
+    <p class="cap lead-cap">Our team with NASA astronaut candidate Erin Overcash at the Final Design Review in Houston, and our final airlock.</p>
     <p><a class="more" href="work/mars-trash-ejector.html">See the build</a></p>
     <ul class="honors" aria-label="Honors">
-      <li><b>4.0 GPA</b><span>RPI, first semester</span></li>
-      <li><b>National circuit champion</b><span>Novice NFA-LD debate, Hampden-Sydney’s Tiger Den Invitational, 2026</span></li>
-      <li><b>State champion</b><span>NY varsity Lincoln-Douglas debate, 2025</span></li>
-      <li><b>Dean’s List</b><span>FIRST semifinalist, top 20% of 80,000+ students</span></li>
+      <li><b>4.0 GPA</b><span>Rensselaer Polytechnic Institute</span><i>Fall 2026</i></li>
+      <li><b>National circuit champion</b><span>Novice NFA-LD, Hampden-Sydney’s Tiger Den Invitational</span><i>Dec 2026</i></li>
+      <li><b>New York State champion</b><span>Varsity Lincoln-Douglas debate</span><i>2025</i></li>
+      <li><b>FIRST Dean’s List semifinalist</b><span>Top 20% of 80,000+ students</span><i>2025</i></li>
     </ul>
   </article>
 
@@ -69,13 +71,12 @@
 </main>
 <footer class="site-foot">
   <p><a href="mailto:sachda2@rpi.edu">sachda2@rpi.edu</a><a href="https://www.linkedin.com/in/anyaasachdev/">LinkedIn</a><a href="https://github.com/anyaasachdev">GitHub</a><a href="assets/anyaa-sachdev-resume.pdf">Résumé PDF</a></p>
-  <p>Set in Newsreader and Archivo under a UnifrakturMaguntia flag, laid out like a Poly tabloid. <button type="button" id="a11yView" aria-pressed="false">Accessible view</button></p>
+  <p>Set in Newsreader and Archivo under a UnifrakturMaguntia flag, laid out like a Poly tabloid. <button type="button" class="a11y-toggle" data-a11y-toggle aria-pressed="false">Accessible view</button></p>
 </footer>
 
-<button type="button" class="ask-open" id="chatOpen" aria-expanded="false" aria-controls="chat">Ask me something</button>
 <section class="chat" id="chat" role="dialog" aria-labelledby="chatTitle" hidden>
   <header>
-    <h2 id="chatTitle">Ask me something</h2>
+    <h2 id="chatTitle">Ask Anyaa bot</h2>
     <button type="button" class="chat-close" id="chatClose" aria-label="Close">×</button>
   </header>
   <div class="chat-log" id="chatLog" aria-live="polite"></div>

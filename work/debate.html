@@ -18,6 +18,7 @@
 </head>
 <body class="work">
 <a class="skip" href="#main">Skip to content</a>
+<button type="button" class="a11y-top" data-a11y-toggle aria-pressed="false">Accessible view</button>
 <header class="site-head">
   <a class="mark" href="../index.html">Anyaa Sachdev<svg class="star" viewBox="0 0 60 60" aria-hidden="true"><path d="M30 2 C 32 22, 38 28, 58 30 C 38 32, 32 38, 30 58 C 28 38, 22 32, 2 30 C 22 28, 28 22, 30 2Z"/></svg></a>
   <nav aria-label="Main">
@@ -26,6 +27,7 @@
     <a href="../resume.html">Résumé</a>
     <a href="../contact.html">Contact</a>
   </nav>
+  <button type="button" class="ask-open" id="chatOpen" aria-expanded="false" aria-controls="chat"><img src="../assets/img/headshot.webp" alt="" width="40" height="40"><span><span class="ask-q">Questions? </span>Ask Anyaa bot!</span></button>
 </header>
 <main id="main">
 
@@ -37,20 +39,19 @@
     <p class="lede">Four years of high school Lincoln-Douglas, a state title and a captaincy, and now RPI’s debate team, where I championed my first college tournament.</p>
     <dl class="facts-bar"><div><dt>Role</dt><dd>Varsity LD captain in high school, now on RPI debate</dd></div><div><dt>Events</dt><dd>Lincoln-Douglas, Public Forum and extemp; NFA-LD and British Parliamentary at RPI</dd></div><div><dt>Top result</dt><dd>New York State champion, varsity LD, 2025</dd></div></dl>
   </header>
-  <figure class="hero-pic narrow riso pink dots"><img src="../assets/img/vld-me-riso.webp" alt="Holding my New York State varsity Lincoln-Douglas champion plaque" width="650" height="788"><figcaption>With my New York State championship plaque.</figcaption></figure>
+  <figure class="hero-pic narrow riso pink dots"><img src="../assets/img/vld-riso.webp" alt="Holding my New York State varsity Lincoln-Douglas champion plaque next to a teammate with hers" width="1100" height="788"><figcaption>At the 2025 New York State tournament.</figcaption></figure>
   <div class="case-body"><section class="case-sec wide"><h2>Results</h2><ul class="plain results"><li><b>New York State champion</b> in varsity Lincoln-Douglas, 2025, after finishing state runner-up as a sophomore.</li><li><b>National qualifier</b> in Lincoln-Douglas.</li><li><b>Champion, novice NFA-LD</b> at Hampden-Sydney’s Tiger Den Invitational, a national circuit tournament, in December 2026. It was my first college tournament.</li></ul></section><section class="case-sec"><h2>As captain</h2><p>I coached 40+ debaters through 20+ workshops, and 3 of them reached national circuit finals.</p></section><section class="case-sec"><h2>How I debate</h2><p>I’m a traditional debater at heart. I win rounds by explaining why an argument is true, weighing it against the other side’s and telling the judge exactly how to vote.</p><p>For NFA-LD I ran one single-payer health insurance case the whole tournament and built negative files for all four topic areas.</p></section></div>
   <nav class="next" aria-label="Next project"><a href="../work/polytechnic.html">Next: The Polytechnic →</a></nav>
 </article>
 </main>
 <footer class="site-foot">
   <p><a href="mailto:sachda2@rpi.edu">sachda2@rpi.edu</a><a href="https://www.linkedin.com/in/anyaasachdev/">LinkedIn</a><a href="https://github.com/anyaasachdev">GitHub</a><a href="../assets/anyaa-sachdev-resume.pdf">Résumé PDF</a></p>
-  <p>Set in Newsreader and Archivo under a UnifrakturMaguntia flag, laid out like a Poly tabloid. <button type="button" id="a11yView" aria-pressed="false">Accessible view</button></p>
+  <p>Set in Newsreader and Archivo under a UnifrakturMaguntia flag, laid out like a Poly tabloid. <button type="button" class="a11y-toggle" data-a11y-toggle aria-pressed="false">Accessible view</button></p>
 </footer>
 
-<button type="button" class="ask-open" id="chatOpen" aria-expanded="false" aria-controls="chat">Ask me something</button>
 <section class="chat" id="chat" role="dialog" aria-labelledby="chatTitle" hidden>
   <header>
-    <h2 id="chatTitle">Ask me something</h2>
+    <h2 id="chatTitle">Ask Anyaa bot</h2>
     <button type="button" class="chat-close" id="chatClose" aria-label="Close">×</button>
   </header>
   <div class="chat-log" id="chatLog" aria-live="polite"></div>

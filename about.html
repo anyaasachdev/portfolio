@@ -18,6 +18,7 @@
 </head>
 <body class="about">
 <a class="skip" href="#main">Skip to content</a>
+<button type="button" class="a11y-top" data-a11y-toggle aria-pressed="false">Accessible view</button>
 <header class="site-head">
   <a class="mark" href="index.html">Anyaa Sachdev<svg class="star" viewBox="0 0 60 60" aria-hidden="true"><path d="M30 2 C 32 22, 38 28, 58 30 C 38 32, 32 38, 30 58 C 28 38, 22 32, 2 30 C 22 28, 28 22, 30 2Z"/></svg></a>
   <nav aria-label="Main">
@@ -26,6 +27,7 @@
     <a href="resume.html">Résumé</a>
     <a href="contact.html">Contact</a>
   </nav>
+  <button type="button" class="ask-open" id="chatOpen" aria-expanded="false" aria-controls="chat"><img src="assets/img/headshot.webp" alt="" width="40" height="40"><span><span class="ask-q">Questions? </span>Ask Anyaa bot!</span></button>
 </header>
 <main id="main">
 
@@ -50,7 +52,7 @@
 
 <section aria-labelledby="pics-head">
   <h2 class="sec" id="pics-head">Photos</h2>
-  <div class="strip"><div class="strip-row"><button type="button" class="pic riso ink" style="flex:1.390" data-cap="In the pits with my robotics team"><img src="assets/img/frc-arm-riso.webp" data-full="assets/img/frc-arm.webp" alt="Working on the robot’s arm in the pits" width="802" height="577" loading="lazy"><span class="pic-cap">In the pits with my robotics team</span></button><button type="button" class="pic riso ink" style="flex:2.110" data-cap="Women in STEMinar, which I founded"><img src="assets/img/steminar-riso.webp" data-full="assets/img/steminar.webp" alt="Speaking at Women in STEMinar" width="1169" height="554" loading="lazy"><span class="pic-cap">Women in STEMinar, which I founded</span></button><button type="button" class="pic riso pink" style="flex:0.825" data-cap="New York State champion, varsity LD"><img src="assets/img/vld-me-riso.webp" alt="Holding my New York State debate champion plaque" width="650" height="788" loading="lazy"><span class="pic-cap">New York State champion, varsity LD</span></button></div></div>
+  <div class="strip"><div class="strip-row"><button type="button" class="pic riso ink" style="flex:1.390" data-cap="In the pits with my robotics team"><img src="assets/img/frc-arm-riso.webp" data-full="assets/img/frc-arm.webp" alt="Working on the robot’s arm in the pits" width="802" height="577" loading="lazy"><span class="pic-cap">In the pits with my robotics team</span></button><button type="button" class="pic riso ink" style="flex:2.110" data-cap="Women in STEMinar, which I founded"><img src="assets/img/steminar-riso.webp" data-full="assets/img/steminar.webp" alt="Speaking at Women in STEMinar" width="1169" height="554" loading="lazy"><span class="pic-cap">Women in STEMinar, which I founded</span></button><button type="button" class="pic riso pink" style="flex:1.396" data-cap="New York State champion, varsity LD"><img src="assets/img/vld-riso.webp" alt="Holding my New York State debate champion plaque next to a teammate" width="1100" height="788" loading="lazy"><span class="pic-cap">New York State champion, varsity LD</span></button></div></div>
 </section>
 
 <dialog class="lightbox" id="lightbox" aria-label="Photo">
@@ -62,13 +64,12 @@
 </main>
 <footer class="site-foot">
   <p><a href="mailto:sachda2@rpi.edu">sachda2@rpi.edu</a><a href="https://www.linkedin.com/in/anyaasachdev/">LinkedIn</a><a href="https://github.com/anyaasachdev">GitHub</a><a href="assets/anyaa-sachdev-resume.pdf">Résumé PDF</a></p>
-  <p>Set in Newsreader and Archivo under a UnifrakturMaguntia flag, laid out like a Poly tabloid. <button type="button" id="a11yView" aria-pressed="false">Accessible view</button></p>
+  <p>Set in Newsreader and Archivo under a UnifrakturMaguntia flag, laid out like a Poly tabloid. <button type="button" class="a11y-toggle" data-a11y-toggle aria-pressed="false">Accessible view</button></p>
 </footer>
 
-<button type="button" class="ask-open" id="chatOpen" aria-expanded="false" aria-controls="chat">Ask me something</button>
 <section class="chat" id="chat" role="dialog" aria-labelledby="chatTitle" hidden>
   <header>
-    <h2 id="chatTitle">Ask me something</h2>
+    <h2 id="chatTitle">Ask Anyaa bot</h2>
     <button type="button" class="chat-close" id="chatClose" aria-label="Close">×</button>
   </header>
   <div class="chat-log" id="chatLog" aria-live="polite"></div>

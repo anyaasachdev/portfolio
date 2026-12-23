@@ -6,19 +6,17 @@ const ROOT = window.ROOT || '';
 const calm = () => html.dataset.view === 'a11y' || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- accessible view: bigger text, plain photos, underlined links, no motion ---------- */
-const a11yBtn = document.getElementById('a11yView');
+const a11yBtns = document.querySelectorAll('[data-a11y-toggle]');
 function setView(v) {
   if (v === 'a11y') html.dataset.view = 'a11y'; else delete html.dataset.view;
-  if (a11yBtn) a11yBtn.setAttribute('aria-pressed', String(v === 'a11y'));
+  a11yBtns.forEach(b => { b.setAttribute('aria-pressed', String(v === 'a11y')); b.textContent = v === 'a11y' ? 'Standard view' : 'Accessible view'; });
 }
-if (a11yBtn) {
-  setView(html.dataset.view === 'a11y' ? 'a11y' : 'normal');
-  a11yBtn.addEventListener('click', () => {
-    const v = html.dataset.view === 'a11y' ? 'normal' : 'a11y';
-    setView(v);
-    try { localStorage.setItem('view', v); } catch (e) {}
-  });
-}
+setView(html.dataset.view === 'a11y' ? 'a11y' : 'normal');
+a11yBtns.forEach(b => b.addEventListener('click', () => {
+  const v = html.dataset.view === 'a11y' ? 'normal' : 'a11y';
+  setView(v);
+  try { localStorage.setItem('view', v); } catch (e) {}
+}));
 
 /* ---------- ask me something: answers i wrote myself, matched to your question ---------- */
 const chat = document.getElementById('chat');
