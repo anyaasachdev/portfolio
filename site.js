@@ -706,18 +706,30 @@ async function startEjector() {
   sw.position.set(4.6, 2.9, 1.5);
   rig.add(sw);
 
-  // outer hatch on the far right end, hinged at the bottom, driven by a small servo
+  // round outer hatch with a lip on the far right end, swung open by the servo
   const hatchPivot = new THREE.Group();
-  hatchPivot.position.set(4.98, 0.35, 0);
+  hatchPivot.position.set(5.0, 1.45, -1.2);
   rig.add(hatchPivot);
-  const hatch = outline(box(0.2, 2.0, 2.4, blue, 0.05));
-  hatch.position.set(0, 1.0, 0);
+  const hatch = new THREE.Group();
+  hatch.position.set(0.18, 0, 1.2);
   hatchPivot.add(hatch);
-  const servo = box(0.5, 0.45, 0.8, new THREE.MeshStandardMaterial({ color: 0x2a5fb8, roughness: 0.6 }), 0.04);
-  servo.position.set(5.2, 0.55, 1.45);
+  const ring = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.15, 0.5, 48, 1, true), new THREE.MeshStandardMaterial({ color: 0x2f86e6, roughness: 0.55, side: THREE.DoubleSide }));
+  ring.rotation.z = Math.PI / 2;
+  ring.castShadow = true;
+  hatch.add(ring);
+  const lip = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.08, 10, 48), blue);
+  lip.rotation.y = Math.PI / 2;
+  lip.position.x = 0.25;
+  hatch.add(lip);
+  const cap = new THREE.Mesh(new THREE.CircleGeometry(1.12, 48), new THREE.MeshStandardMaterial({ color: 0x3b93ee, roughness: 0.55, side: THREE.DoubleSide }));
+  cap.rotation.y = Math.PI / 2;
+  cap.position.x = 0.02;
+  hatch.add(cap);
+  const servo = box(0.5, 0.8, 0.45, new THREE.MeshStandardMaterial({ color: 0x2a5fb8, roughness: 0.6 }), 0.04);
+  servo.position.set(4.6, 0.6, 1.72);
   rig.add(servo);
-  const horn = box(0.08, 0.5, 0.1, new THREE.MeshStandardMaterial({ color: 0xf2f2f2, roughness: 0.5 }), 0.02);
-  horn.position.set(5.48, 0.55, 1.45);
+  const horn = box(0.5, 0.08, 0.1, new THREE.MeshStandardMaterial({ color: 0xf2f2f2, roughness: 0.5 }), 0.02);
+  horn.position.set(4.6, 0.75, 1.98);
   rig.add(horn);
 
   // plunger on its rack, pushing left to right
@@ -728,7 +740,7 @@ async function startEjector() {
   const rack = new THREE.Mesh(new THREE.BoxGeometry(5, 0.24, 0.3), steel);
   rack.position.x = -2.5;
   plunger.add(rack);
-  const PL_HOME = 1.3, PL_OUT = 5.1;
+  const PL_HOME = 1.3, PL_OUT = 5.3;
   plunger.position.set(PL_HOME, 1.2, 0);
 
   // the trash bag
@@ -756,17 +768,18 @@ async function startEjector() {
   const runBtn = document.getElementById('ejRun');
   const abortBtn = document.getElementById('ejAbort');
   const STEPS = [
-    { t: 1.6, say: '1. The crew opens the lid and drops the bag in.', top: 'LOAD', bottom: 'Lid open' },
-    { t: 1.1, say: '2. The lid closes and the limit switch confirms the seal. The LEDs turn red.', top: 'SEALED', bottom: 'Armed' },
-    { t: 1.0, say: '3. The servo swings the outer hatch open.', top: 'HATCH', bottom: 'Opening' },
-    { t: 1.6, say: '4. The stepper drives the rack, 125:1 through the slip gear, and pushes the bag out.', top: 'EJECT', bottom: 'Pushing' },
-    { t: 1.4, say: '5. The plunger returns and the hatch closes. White LEDs mean done.', top: 'DONE', bottom: 'Ready' },
+    { t: 1.6, say: '1. Load the trash, then close and bolt the inner hatch. The limit switch reads closed.', top: 'READY', bottom: 'Press button', led: 0x2bd7e6 },
+    { t: 1.0, say: '2. Depressurize. Ours simulates the pressure release.', top: 'DEPRESSURIZE', bottom: 'Do not open hatch', led: 0xff8a1f },
+    { t: 0.9, say: '3. The servo opens the outer hatch in 560 ms.', top: 'OPEN HATCH', bottom: 'Do not open hatch', led: 0xffd21f },
+    { t: 1.6, say: '4. Eject. The stepper drives the rack through the slip gear at 125:1.', top: 'EJECT TRASH', bottom: 'Do not open hatch', led: 0xff5a1f },
+    { t: 1.1, say: '5. The plunger returns, the hatch closes in 610 ms, and the chamber repressurizes.', top: 'REPRESSURIZE', bottom: 'Do not open hatch', led: 0x7ec8ff },
+    { t: 0.8, say: '6. Cycle complete. Safe to open.', top: 'CYCLE COMPLETE', bottom: 'Safe to open', led: 0x3ad16b },
   ];
   let state = 'idle', step = -1, stepT = 0, flying = null, abortT = 0;
   const ease = (x) => x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
   const pose = { lid: 0, hatch: 0, pl: PL_HOME };
-  let ledMode = 'rainbow';
-  oledSay('WASTE OF SPACE', 'Ready');
+  let ledMode = 'idle', ledColor = 0x2f6bff;
+  oledSay('SYSTEM READY', 'Load trash');
   trash.position.copy(TRASH_UP);
   trash.visible = false;
   function say(text) { stepEl.textContent = text; }
@@ -774,7 +787,7 @@ async function startEjector() {
     state = 'run'; step = 0; stepT = 0; flying = null;
     pose.lid = 0; pose.hatch = 0; pose.pl = PL_HOME;
     trash.visible = true; trash.position.copy(TRASH_UP); trash.rotation.set(0, 0, 0);
-    ledMode = 'rainbow';
+    ledMode = 'solid'; ledColor = STEPS[0].led;
     say(STEPS[0].say); oledSay(STEPS[0].top, STEPS[0].bottom);
     runBtn.disabled = true; abortBtn.disabled = true;
     runBtn.textContent = 'Run a cycle';
@@ -783,8 +796,8 @@ async function startEjector() {
     if (state !== 'run') return;
     state = 'abort'; abortT = 0;
     ledMode = 'alarm';
-    oledSay('ABORT', 'Reset me');
-    say('Abort. The lid opened mid-cycle, so every motor stopped. Someone has to reset it by hand.');
+    oledSay('ABORTED', 'Reset by hand');
+    say('Aborted. The inner hatch opened mid-cycle, so the servo and the stepper both stopped at once.');
     abortBtn.disabled = true;
     runBtn.disabled = false;
     runBtn.textContent = 'Reset and run again';
@@ -799,21 +812,21 @@ async function startEjector() {
     if (state === 'run') {
       stepT += dt / (calm() ? 0.25 : 1);
       const k = Math.min(stepT / STEPS[step].t, 1), e = ease(k);
-      if (step === 0) { pose.lid = k < 0.3 ? ease(k / 0.3) : 1; if (k > 0.3) trash.position.lerpVectors(TRASH_UP, TRASH_IN, ease((k - 0.3) / 0.7)); }
-      if (step === 1) { pose.lid = 1 - e; if (k > 0.85) ledMode = 'red'; }
+      if (step === 0) { if (k <= 0.6) pose.lid = k < 0.2 ? ease(k / 0.2) : 1; if (k > 0.2 && k <= 0.6) trash.position.lerpVectors(TRASH_UP, TRASH_IN, ease((k - 0.2) / 0.4)); }
+      if (step === 0 && k > 0.6) pose.lid = 1 - ease((k - 0.6) / 0.4);
       if (step === 2) pose.hatch = e;
       if (step === 3) {
         pose.pl = PL_HOME + (PL_OUT - PL_HOME) * e;
         crank.rotation.z -= dt * 9;
         const front = pose.pl + 0.65;
         if (!flying && trash.position.x < front) trash.position.x = front;
-        if (!flying && trash.position.x > 5.4) flying = { v: new THREE.Vector3(3.2, 2.0, 0) };
+        if (!flying && trash.position.x > 5.6) flying = { v: new THREE.Vector3(3.2, 2.0, 0) };
       }
-      if (step === 4) { pose.pl = PL_OUT + (PL_HOME - PL_OUT) * e; pose.hatch = 1 - e; crank.rotation.z += dt * 9; if (k > 0.8) ledMode = 'white'; }
+      if (step === 4) { pose.pl = PL_OUT + (PL_HOME - PL_OUT) * e; pose.hatch = 1 - e; crank.rotation.z += dt * 9; }
       if (k >= 1) {
         step++; stepT = 0;
-        if (step >= STEPS.length) { state = 'idle'; runBtn.disabled = false; runBtn.textContent = 'Run it again'; abortBtn.disabled = true; say('Done. The bag is outside and the airlock is sealed again.'); }
-        else { say(STEPS[step].say); oledSay(STEPS[step].top, STEPS[step].bottom); abortBtn.disabled = step < 2; }
+        if (step >= STEPS.length) { state = 'idle'; runBtn.disabled = false; runBtn.textContent = 'Run it again'; abortBtn.disabled = true; say('Done. The bag is outside and the airlock is sealed again.'); ledColor = 0x3ad16b; }
+        else { say(STEPS[step].say); oledSay(STEPS[step].top, STEPS[step].bottom); ledColor = STEPS[step].led; abortBtn.disabled = step < 1 || step > 4; }
       }
     }
     if (state === 'abort') { abortT += dt; if (pose.lid < 0.5) pose.lid = Math.min(0.5, pose.lid + dt * 1.5); }
@@ -823,16 +836,15 @@ async function startEjector() {
       trash.rotation.z -= dt * 3;
       if (trash.position.y < 0.55) { trash.position.y = 0.55; flying.v.set(flying.v.x * 0.5, 0, 0); if (Math.abs(flying.v.x) < 0.2) flying = null; }
     }
-    // the LED strip: rainbow chase when idle, red while armed, white when done, flashing red on abort
-    leds.forEach((l, i) => {
-      if (ledMode === 'rainbow') l.material.color.setHSL(((i / 12) + t * 0.25) % 1, 0.9, 0.55);
-      else if (ledMode === 'red') l.material.color.setHex(0xff3b2a);
-      else if (ledMode === 'white') l.material.color.setHex(0xfff2d8);
+    // the LED strip follows the team's colors: blue waiting, a phase color while running, flashing red on abort
+    leds.forEach((l) => {
+      if (ledMode === 'idle') l.material.color.setHex(0x2f6bff);
+      else if (ledMode === 'solid') l.material.color.setHex(ledColor);
       else l.material.color.setHex(Math.floor(t * 4) % 2 ? 0xff2a1a : 0x401010);
     });
     lidPivot.rotation.x = -pose.lid * 1.75;
-    hatchPivot.rotation.z = -pose.hatch * 1.5;
-    horn.rotation.x = pose.hatch * 1.2;
+    hatchPivot.rotation.y = pose.hatch * 1.7;
+    horn.rotation.z = pose.hatch * 1.4;
     plunger.position.x = pose.pl;
     controls.update();
     renderer.render(scene, camera);

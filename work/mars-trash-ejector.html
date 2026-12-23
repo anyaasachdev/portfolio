@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mars trash ejector | Anyaa Sachdev</title>
-<meta name="description" content="An airlock that gets trash out of a crewed spacecraft without the cabin air going with it. NASA kept our prototype after the Final Design Review.">
+<meta name="description" content="An airlock that gets trash out of a crewed spacecraft without the cabin air going with it. I led the team, worked on the airlock with Sophia, and owned all of the electrical work. NASA kept our prototype after the Final Design Review.">
 <meta name="theme-color" content="#f1ebdf">
 <meta property="og:title" content="Mars trash ejector | Anyaa Sachdev">
-<meta property="og:description" content="An airlock that gets trash out of a crewed spacecraft without the cabin air going with it. NASA kept our prototype after the Final Design Review.">
+<meta property="og:description" content="An airlock that gets trash out of a crewed spacecraft without the cabin air going with it. I led the team, worked on the airlock with Sophia, and owned all of the electrical work. NASA kept our prototype after the Final Design Review.">
 <link rel="icon" href="../assets/star.svg" type="image/svg+xml">
 <link rel="manifest" href="../site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -44,23 +44,35 @@
   <div class="folio inner"><span>Anyaa Sachdev</span><span>Section A, Work</span><span>Page A1</span></div>
   <a class="back" href="../work.html">← All work</a>
   <header class="case-head">
-    <p class="kicker">NASA HUNCH, 2024 to 2026</p>
+    <p class="kicker">NASA HUNCH, Sept 2025 to April 2026</p>
     <h1>Mars trash ejector</h1>
-    <p class="lede">An airlock that gets trash out of a crewed spacecraft without the cabin air going with it. NASA kept our prototype after the Final Design Review.</p>
+    <p class="lede">An airlock that gets trash out of a crewed spacecraft without the cabin air going with it. I led the team, worked on the airlock with Sophia, and owned all of the electrical work. NASA kept our prototype after the Final Design Review.</p>
     <p class="byline">By <b>Anyaa Sachdev</b></p>
-    <dl class="facts"><div><dt>Role</dt><dd>Team lead, lead programmer, electrical lead</dd></div><div><dt>Team</dt><dd>4 students</dd></div><div><dt>Built with</dt><dd>Arduino, C++, stepper drive, sensors</dd></div><div><dt>Result</dt><dd>Final Design Review in Houston, prototype kept by NASA</dd></div></dl>
+    <dl class="facts"><div><dt>My role</dt><dd>Team lead, airlock and electrical lead, all control code</dd></div><div><dt>Team</dt><dd>4 students, 2 on the airlock, 2 on ejection</dd></div><div><dt>Built with</dt><dd>Arduino Nano, C++, stepper, servo, NeoPixels, OLED, limit switch</dd></div><div><dt>Result</dt><dd>Final Design Review in Houston, prototype kept by NASA</dd></div></dl>
   </header>
-  <figure class="ejector">
+  <figure class="real-hero"><img src="../assets/img/wos/final-annotated.webp" alt="The final Mars trash ejector prototype, a blue 3D printed case, labeled: LED strip, electronics panel, OLED screen, button, crank for manual redundancy, ejection chamber, hinge, loading chamber, limit switch, barrel lock, servo and round external hatch" width="1440" height="834"><figcaption>The final prototype, from our team site. The orange labels are parts inside the case.</figcaption></figure>
+  <div class="case-body"><section class="case-sec"><h2>What I built</h2><p>I owned the airlock electronics end to end: the wiring, every solder joint, the sensors, the gyroscope calibration and all of the control code, running both subsystems from one Arduino Nano. One button press runs a five-phase cycle with no other input.</p></section><section class="case-sec"><h2>The safety interlock</h2><p>A limit switch on the inner hatch has to read closed before a cycle can start. If it doesn’t, the LEDs go red and the OLED says CLOSE HATCH. During a cycle I check it every 10 ms, and if the hatch opens, the abort stops both the servo and the stepper at once.</p></section><section class="case-sec"><h2>Decisions I made</h2><ul class="plain-list"><li><b>One reliable sensor over several finicky ones.</b> A single limit switch, pressed by the door, decides whether it’s safe to run.</li><li><b>One Arduino, not two.</b> Reviewers at our December design review asked for fewer failure points, so I merged both subsystems onto one Nano.</li><li><b>Measured, not guessed.</b> I timed the servo by experiment: 560 ms to open the outer hatch and 610 ms to close it.</li><li><b>A separate 12 V supply</b>, wired in parallel with the stepper and the Arduino, to handle the motor’s current draw.</li></ul></section><section class="case-sec"><h2>Built to be repaired</h2><p>Everything electronic lives in one box on permaboard, and the outside wiring unplugs at header pins, so a crew could swap a part without rewiring. Under the lid, every bundle is taped and labeled by part, which made it fast to isolate a bad connection.</p></section><section class="case-sec"><h2>Inside the case</h2><div class="evidence">
+  <figure><img src="../assets/img/wos/early-electronics.webp" alt="Early electronics prototype on a red board: Arduino Nano on a breadboard, LED strip, OLED and a button" width="537" height="746" loading="lazy"><figcaption>My first electronics board, before it went in the case.</figcaption></figure>
+  <figure><img src="../assets/img/wos/electronics-box.webp" alt="The electronics box with the power supply adapter, Arduino Nano and motor driver on permaboard" width="550" height="813" loading="lazy"><figcaption>The final electronics box: power, Nano and motor driver.</figcaption></figure>
+  <figure class="wide"><img src="../assets/img/wos/wiring.webp" alt="Wiring under the case lid, taped and labeled Limit Switch, LED, Servo, OLED and Button" width="1396" height="861" loading="lazy"><figcaption>Labeled wiring under the lid.</figcaption></figure>
+  <figure><img src="../assets/img/wos/oled.webp" alt="The OLED reading CYCLE COMPLETE, Safe to open, next to the start button" width="884" height="652" loading="lazy"><figcaption>The OLED at the end of a cycle.</figcaption></figure>
+  <figure><img src="../assets/img/wos/limit-switch.webp" alt="The limit switch mounted on the frame under the inner hatch" width="884" height="334" loading="lazy"><figcaption>The limit switch that guards the inner hatch.</figcaption></figure>
+</div></section><section class="case-sec"><h2>How it got here</h2><ol class="build-log">
+  <li><b>Sept 2025</b> Team formed. Sophia and I took the airlock, Mohammad and Ian took ejection.</li>
+  <li><b>Nov 2025</b> First working prototype on VEX and Arduino, with the limit switch already linking both subsystems.</li>
+  <li><b>Dec 2025</b> Preliminary Design Review. The feedback: add redundancies and use one Arduino.</li>
+  <li><b>Jan to Feb 2026</b> Added the hand crank, a locking pin and the final limit switch, and moved everything onto one Nano.</li>
+  <li><b>Mar 2026</b> Critical Design Review. Reviewers approved the redundancy stack and the slip-gear drive.</li>
+  <li><b>Apr 2026</b> Final Design Review in Houston, with a full demo of the pressure cycle. NASA kept the prototype.</li>
+</ol></section><section class="case-sec"><h2>The cycle</h2><figure class="cycle-fig"><img src="../assets/img/wos/cycle.webp" alt="The cycle: system boot, load trash and bolt the inner hatch, press the button, depressurize, open hatch, eject trash, close hatch, repressurize, cycle complete, with a mid-cycle abort path" width="1500" height="652" loading="lazy"><figcaption>Each box’s color is the color the LED strip shows in that phase.</figcaption></figure></section><section class="case-sec"><h2>Try it in 3D</h2><figure class="ejector">
     <div class="ej-3d" id="eject3d" aria-hidden="true"></div>
     <div class="ej-ui">
       <button type="button" class="btn small" id="ejRun">Run a cycle</button>
-      <button type="button" class="ghost" id="ejAbort" disabled>Open the lid mid-cycle</button>
-      <p class="ej-step" id="ejStep" aria-live="polite">Press run to watch one ejection cycle.</p>
+      <button type="button" class="ghost" id="ejAbort" disabled>Open the inner hatch mid-cycle</button>
+      <p class="ej-step" id="ejStep" aria-live="polite">Press run to watch one cycle.</p>
     </div>
-    <figcaption>A simplified model I built from our demo video, not the team’s CAD. The loading chamber is see-through so you can watch the plunger.</figcaption>
-  </figure>
-  <figure class="photo-block sage"><img src="../assets/img/fdr-riso.webp" alt="My NASA HUNCH team with a NASA astronaut in front of a rocket in Houston" width="1100" height="825"><figcaption>Final Design Review, Houston, April 2026.</figcaption></figure>
-  <div class="case-body"><section class="case-sec"><h2>What I did</h2><p>I owned the whole electrical system. I designed the wiring, soldered every connection, integrated the sensors, calibrated the gyroscope, and wrote all of the control code.</p></section><section class="case-sec"><h2>How it works</h2><p>A stepper-driven rack and pinion with a slip gear, at 125:1, pushes the waste out. An Arduino runs the motors, a small OLED and six status LEDs, so the operator always knows the state of the hatch.</p></section><section class="case-sec"><h2>The safety interlock</h2><p>A limit switch on the inner hatch is polled every 10 ms. Ejection stays blocked unless the hatch is sealed, and if it opens mid-cycle every motor stops and the cycle aborts until someone resets it by hand.</p></section><section class="case-sec"><h2>Results</h2><ul class="plain-list"><li><b>8 trials</b>, averaging 0.33 m of travel at 0.91 m/s.</li><li><b>2 formal NASA reviews</b> and 5 rounds of mentor feedback.</li><li><b>NASA kept the prototype</b> and may use the design in future work.</li></ul><p class="doc-links"><a href="../assets/waste-of-space-poster.pdf">Project poster (PDF)</a><a href="../assets/waste-of-space-brochure.pdf">Brochure (PDF)</a><a href="https://hhhwasteofspace.weebly.com/">Team site</a></p></section><section class="case-sec"><h2>Poster</h2><figure class="poster"><img src="../assets/img/mars-poster.webp" alt="Waste of Space engineering poster showing the prototype, the ejection mechanism, safety interlocks and test data" width="1400" height="1050" loading="lazy"></figure></section></div>
+    <figcaption>A simplified model I made from our photos and demo video, not the team’s CAD. The loading chamber is see-through so you can watch the plunger.</figcaption>
+  </figure></section><section class="case-sec"><h2>Results</h2><ul class="plain-list"><li><b>8 trials</b>, averaging 0.33 m of travel at 0.91 m/s.</li><li><b>3 NASA design reviews</b>, December, March and April, and 5 rounds of mentor feedback.</li><li><b>NASA kept the prototype</b> and may use the design in future work.</li></ul><p class="doc-links"><a href="../assets/waste-of-space-poster.pdf">Project poster (PDF)</a><a href="../assets/waste-of-space-brochure.pdf">Brochure (PDF)</a><a href="https://hhhwasteofspace.weebly.com/">Team site</a></p></section><section class="case-sec"><h2>The team in Houston</h2><figure class="photo-block sage"><img src="../assets/img/fdr-riso.webp" alt="My NASA HUNCH team with a NASA astronaut in front of a rocket in Houston" width="1100" height="825" loading="lazy"><figcaption>Final Design Review, Houston, April 2026.</figcaption></figure></section></div>
   <nav class="next" aria-label="Next project"><span>next track</span><a href="../work/signalscope.html">SignalScope →</a></nav>
 </article>
 </main>
