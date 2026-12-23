@@ -173,7 +173,7 @@ async function startCad() {
   resize();
   const vis = whenVisible(host);
   renderer.setAnimationLoop(() => {
-    if (!vis.on || document.hidden || html.dataset.view !== '3d') return;
+    if (!vis.on || document.hidden) return;
     explode += (explodeTarget - explode) * (calm() ? 1 : 0.08);
     groups.forEach((gp) => { gp.position.z = gp.userData.lift * 45 * explode; });
     controls.update();
@@ -404,7 +404,7 @@ async function startEjector() {
   const clock = new THREE.Clock();
   renderer.setAnimationLoop(() => {
     const dt = Math.min(clock.getDelta(), 0.05);
-    if (!vis.on || document.hidden || html.dataset.view !== '3d') return;
+    if (!vis.on || document.hidden) return;
     const t = clock.elapsedTime;
     if (state === 'run') {
       stepT += dt / (calm() ? 0.25 : 1);
