@@ -596,3 +596,23 @@ document.querySelectorAll('[data-model]').forEach((b) => b.addEventListener('cli
   if (b.dataset.model === 'cad') startCad();
   if (b.dataset.model === 'eject') startEjector();
 }));
+
+// highlight the section you're reading in the "On this page" list
+(() => {
+  const links = [...document.querySelectorAll('.rail-toc a')];
+  if (!links.length || !('IntersectionObserver' in window)) return;
+  const byId = new Map(links.map(a => [a.getAttribute('href').slice(1), a]));
+  const seen = new Set();
+  const mark = () => {
+    const ids = [...byId.keys()].filter(id => seen.has(id));
+    const cur = ids[0];
+    links.forEach(a => a.removeAttribute('aria-current'));
+    if (cur) byId.get(cur).setAttribute('aria-current', 'true');
+  };
+  const io = new IntersectionObserver(es => {
+    es.forEach(e => e.isIntersecting ? seen.add(e.target.id) : seen.delete(e.target.id));
+    mark();
+  }, { rootMargin: '-80px 0px -55% 0px' });
+  byId.forEach((a, id) => { const el = document.getElementById(id); if (el) io.observe(el); });
+  document.querySelectorAll('.toc-m a').forEach(a => a.addEventListener('click', () => a.closest('details').removeAttribute('open')));
+})();
