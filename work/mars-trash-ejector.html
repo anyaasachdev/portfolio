@@ -100,7 +100,537 @@ bool checkLimitSwitch() {
 
 // Add to rolling average
 distanceReadings[distanceIndex] = distance;
-distanceIndex = (distanceIndex + 1) % NUM_READINGS;</code></pre><figcaption>If the inner hatch opens, the cycle aborts and the servo stops. The distance sensor averages its last five readings.</figcaption></figure></div><p class="cap">From my code for the airlock side, Arduino C++. The full sketch lived on my high school account, which I no longer have access to, so these excerpts are what I can share. The ejector’s rack-and-pinion stepper, which Mohammad and Ian built, isn’t in this file.</p><p class="sec-up"><a href="#sections">Jump to a section ↑</a></p></section><section class="case-sec wide" id="decisions-i-made"><h2>Decisions I made</h2><ul class="plain"><li>I let a single limit switch, pressed directly by the door, decide whether a cycle can run, because one sensor I could trust was better than several finicky ones.</li><li>The distance sensor averages its last five readings, so one bad reading can’t start a cycle or count a failed ejection as a success.</li><li>Reviewers at our December review asked us to cut down on failure points, so we moved both subsystems onto a single Arduino Nano.</li><li>I tuned the servo timing by hand until it was right: 560 ms to open the outer hatch and 610 ms to close it.</li><li>The electronics sit on permaboard and unplug at header pins, so a broken part can be swapped out without rewiring anything.</li></ul><p class="sec-up"><a href="#sections">Jump to a section ↑</a></p></section><section class="case-sec wide" id="problems-we-hit"><h2>Problems we hit</h2><ul class="plain"><li><b>Two subsystems, two teams.</b> Sophia and I built the airlock while Mohammad and Ian built the ejector, so we had to work out the timing between them together, and we tested each one on its own before connecting them.</li><li><b>Stopping everything at once.</b> An abort had to reach both the servo and the stepper, not just whichever motor happened to be running.</li></ul><p class="sec-up"><a href="#sections">Jump to a section ↑</a></p></section><section class="case-sec wide" id="the-build-up-close"><h2>The build, up close</h2><div class="strip"><div class="strip-row"><button type="button" class="pic plain" style="flex:1.333" data-cap="The control panel: LED strip, start button and screen"><img src="../assets/img/wos/panel.webp" alt="The top of the airlock: a strip of 12 LEDs, the start button and the OLED screen" width="1400" height="1050" loading="lazy"><span class="pic-cap">The control panel: LED strip, start button and screen</span></button><button type="button" class="pic plain" style="flex:0.750" data-cap="The limit switch at the inner hatch"><img src="../assets/img/wos/switch.webp" alt="The limit switch mounted at the inner hatch frame" width="900" height="1200" loading="lazy"><span class="pic-cap">The limit switch at the inner hatch</span></button></div><div class="strip-row"><button type="button" class="pic plain" style="flex:0.717" data-cap="Cycle complete: the strip turns green"><img src="../assets/img/wos/complete.webp" alt="The LED strip lit green and the screen reading cycle complete" width="645" height="900" loading="lazy"><span class="pic-cap">Cycle complete: the strip turns green</span></button><button type="button" class="pic plain" style="flex:0.590" data-cap="Mid-cycle abort: the strip flashes red"><img src="../assets/img/wos/abort.webp" alt="The LED strip flashing red after the inner hatch opened mid-cycle" width="531" height="900" loading="lazy"><span class="pic-cap">Mid-cycle abort: the strip flashes red</span></button></div><div class="strip-row"><button type="button" class="pic plain" style="flex:1.778" data-cap="A frame from our full demo"><img src="../assets/img/wos/demo.webp" alt="The finished airlock running on a table during the full demo" width="1280" height="720" loading="lazy"><span class="pic-cap">A frame from our full demo</span></button></div></div><p class="cap">The system boots in 2 seconds, depressurizing and repressurizing take 2 seconds each, and the LED strip changes color with every phase.</p><p class="sec-up"><a href="#sections">Jump to a section ↑</a></p></section><section class="case-sec wide" id="what-we-planned-next"><h2>What we planned next</h2><ul class="plain"><li>Move the electronics off permaboard and tidy up the wiring with heat shrink and cable channels.</li><li>Run a real pressurization cycle instead of a timed simulation.</li><li>Replace the rubber band in the ejector with a spring, and add gaskets along the hatch edges.</li></ul><p class="sec-up"><a href="#sections">Jump to a section ↑</a></p></section><section class="case-sec wide" id="how-it-got-here"><h2>How it got here</h2><ol class="log">
+distanceIndex = (distanceIndex + 1) % NUM_READINGS;</code></pre><figcaption>If the inner hatch opens, the cycle aborts and the servo stops. The distance sensor averages its last five readings.</figcaption></figure></div><p class="cap">From my code for the airlock side, Arduino C++. The whole sketch is one file of about 530 lines, and you can read all of it below. The ejector’s rack-and-pinion stepper, which Mohammad and Ian built, isn’t in this file.</p><details class="code-full"><summary>Read the whole sketch</summary><pre><code>#include &lt;Adafruit_NeoPixel.h&gt;
+#include &lt;Wire.h&gt;
+#include &lt;Adafruit_GFX.h&gt;
+#include &lt;Adafruit_SSD1306.h&gt;
+#include &lt;Servo.h&gt;
+#include &lt;Adafruit_VL53L1X.h&gt;
+
+
+// OLED Display Setup - 128x32
+#define SCREEN_WIDTH 128
+#define SCREEN_HEIGHT 32
+#define OLED_RESET -1
+Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &amp;Wire, OLED_RESET);
+
+
+// NeoPixel Setup
+#define NEOPIXEL_PIN 6
+#define NUM_PIXELS 6
+Adafruit_NeoPixel strip(NUM_PIXELS, NEOPIXEL_PIN, NEO_GRB + NEO_KHZ800);
+
+
+// VL53L1X ToF Sensor
+Adafruit_VL53L1X vl53 = Adafruit_VL53L1X();
+
+
+// Servo Setup
+Servo hatchServo;
+const int servoPin = 9;
+const int STOP = 90;
+const int CW = 0;
+const int CCW = 180;
+
+
+// Pins
+const int btnPin = 2;
+const int limitSwitchPin = 4;
+
+
+// Distance thresholds (in millimeters)
+const int EMPTY_DISTANCE = 90;     // ~3.5 inches (no can)
+const int CAN_PRESENT_THRESHOLD = 60;  // ~2.4 inches (can detected if less than this)
+
+
+// State
+int lastBtn = LOW;
+bool trashPresent = false;
+bool lastTrashState = false;
+bool oledWorking = false;
+bool tofWorking = false;
+bool cycleAborted = false;
+
+
+// Distance sensor filtering
+const int NUM_READINGS = 5;
+int distanceReadings[NUM_READINGS];
+int distanceIndex = 0;
+
+
+void setup() {
+ Serial.begin(9600);
+ delay(500);
+ Serial.println(F(&quot;Starting initialization...&quot;));
+  pinMode(btnPin, INPUT);
+ pinMode(limitSwitchPin, INPUT_PULLUP);
+ Serial.println(F(&quot;Pins configured&quot;));
+  // Initialize distance readings array
+ for (int i = 0; i &lt; NUM_READINGS; i++) {
+   distanceReadings[i] = EMPTY_DISTANCE;
+ }
+  // Initialize NeoPixels
+ strip.begin();
+ strip.setBrightness(50);
+ strip.show();
+ Serial.println(F(&quot;NeoPixels initialized&quot;));
+  // Test NeoPixels
+ for(int i = 0; i &lt; NUM_PIXELS; i++) {
+   strip.setPixelColor(i, strip.Color(255, 255, 255));
+ }
+ strip.show();
+ delay(500);
+ setAllLEDs(strip.Color(0, 0, 0));
+ Serial.println(F(&quot;NeoPixel test complete&quot;));
+  // Initialize I2C
+ Wire.begin();
+ Wire.setClock(400000L);
+ delay(100);
+ Serial.println(F(&quot;I2C initialized&quot;));
+  // Initialize VL53L1X ToF Sensor
+ Serial.println(F(&quot;Initializing VL53L1X ToF sensor...&quot;));
+ if (!vl53.begin(0x29, &amp;Wire)) {
+   Serial.println(F(&quot;ERROR: VL53L1X not found!&quot;));
+   tofWorking = false;
+   // Flash red to indicate sensor error
+   for(int j = 0; j &lt; 5; j++) {
+     setAllLEDs(strip.Color(255, 0, 0));
+     delay(300);
+     setAllLEDs(strip.Color(0, 0, 0));
+     delay(300);
+   }
+ } else {
+   Serial.println(F(&quot;VL53L1X found!&quot;));
+
+   // Start ranging
+   if (!vl53.startRanging()) {
+     Serial.println(F(&quot;ERROR: Couldn&#x27;t start ranging&quot;));
+     tofWorking = false;
+   } else {
+     Serial.println(F(&quot;VL53L1X ranging started&quot;));
+     tofWorking = true;
+
+     // Set timing budget
+     vl53.setTimingBudget(50);
+     Serial.println(F(&quot;Timing budget: 50ms&quot;));
+   }
+ }
+  // Initialize OLED - 128x32
+ Serial.println(F(&quot;Initializing 128x32 OLED at 0x3C...&quot;));
+ delay(100);
+  if(display.begin(SSD1306_SWITCHCAPVCC, 0x3C)) {
+   Serial.println(F(&quot;SUCCESS! OLED working&quot;));
+   oledWorking = true;
+ } else {
+   Serial.println(F(&quot;OLED init failed&quot;));
+   oledWorking = false;
+
+   // Flash orange
+   for(int j = 0; j &lt; 5; j++) {
+     setAllLEDs(strip.Color(255, 100, 0));
+     delay(300);
+     setAllLEDs(strip.Color(0, 0, 0));
+     delay(300);
+   }
+ }
+  // Initialize Servo
+ hatchServo.attach(servoPin);
+ hatchServo.write(STOP);
+ delay(50);
+ Serial.println(F(&quot;Servo initialized&quot;));
+  if (oledWorking) {
+   // Startup screen
+   display.clearDisplay();
+   display.setTextSize(2);
+   display.setTextColor(WHITE);
+   display.setCursor(10, 8);
+   display.print(F(&quot;TRASH&quot;));
+   display.display();
+   delay(1000);
+
+   display.clearDisplay();
+   display.setTextSize(2);
+   display.setCursor(5, 8);
+   display.print(F(&quot;EJECTOR&quot;));
+   display.display();
+   delay(1000);
+ }
+  // LEDs pulse
+ for(int i = 0; i &lt; 3; i++) {
+   setAllLEDs(strip.Color(0, 0, 255));
+   delay(300);
+   setAllLEDs(strip.Color(0, 0, 0));
+   delay(300);
+ }
+  Serial.println(F(&quot;=========================&quot;));
+ Serial.println(F(&quot;System Ready!&quot;));
+ if (tofWorking) {
+   Serial.print(F(&quot;Empty distance: ~&quot;));
+   Serial.print(EMPTY_DISTANCE);
+   Serial.println(F(&quot;mm&quot;));
+   Serial.print(F(&quot;Can threshold: &lt;&quot;));
+   Serial.print(CAN_PRESENT_THRESHOLD);
+   Serial.println(F(&quot;mm&quot;));
+ }
+ Serial.println(F(&quot;=========================&quot;));
+  updateIdleDisplay();
+}
+
+
+void loop() {
+ hatchServo.write(STOP);
+  // Check limit switch
+ int switchState = digitalRead(limitSwitchPin);
+ bool innerHatchClosed = (switchState == LOW);
+  // Read distance sensor with filtering
+ if (tofWorking) {
+   trashPresent = checkForCan();
+ } else {
+   trashPresent = false; // Can&#x27;t detect without sensor
+ }
+  // Debug output
+ static unsigned long lastDebug = 0;
+ if (millis() - lastDebug &gt; 2000) {
+   lastDebug = millis();
+
+   if (tofWorking &amp;&amp; vl53.dataReady()) {
+     int16_t distance = vl53.distance();
+     if (distance != -1) {
+       Serial.print(F(&quot;Distance: &quot;));
+       Serial.print(distance);
+       Serial.print(F(&quot;mm (~&quot;));
+       Serial.print(distance / 25.4, 1);
+       Serial.print(F(&quot;in) | &quot;));
+     }
+   }
+
+   Serial.print(F(&quot;Trash: &quot;));
+   Serial.print(trashPresent ? &quot;YES&quot; : &quot;NO&quot;);
+   Serial.print(F(&quot; | Inner Hatch: &quot;));
+   Serial.print(innerHatchClosed ? &quot;CLOSED&quot; : &quot;OPEN&quot;);
+   Serial.print(F(&quot; | OLED: &quot;));
+   Serial.print(oledWorking ? &quot;OK&quot; : &quot;FAIL&quot;);
+   Serial.print(F(&quot; | ToF: &quot;));
+   Serial.println(tofWorking ? &quot;OK&quot; : &quot;FAIL&quot;);
+ }
+  // Update display if trash state changed
+ if (trashPresent != lastTrashState) {
+   Serial.print(F(&quot;&gt;&gt;&gt; Trash state changed: &quot;));
+   Serial.println(trashPresent ? &quot;DETECTED&quot; : &quot;REMOVED&quot;);
+   updateIdleDisplay();
+ }
+ lastTrashState = trashPresent;
+  // Button check - only respond to button press (LOW to HIGH transition)
+ int btn = digitalRead(btnPin);
+ if (btn == HIGH &amp;&amp; lastBtn == LOW) {
+   Serial.println(F(&quot;&gt;&gt;&gt; BUTTON PRESSED &lt;&lt;&lt;&quot;));
+   delay(50); // Debounce
+
+   // Re-check button after debounce to confirm it&#x27;s still pressed
+   if (digitalRead(btnPin) == HIGH) {
+     // Check all conditions before starting cycle
+     if (!tofWorking) {
+       showError(&quot;SENSOR ERROR&quot;, &quot;ToF not working&quot;);
+       delay(3000);
+       updateIdleDisplay();
+     } else if (!trashPresent) {
+       showError(&quot;NO TRASH&quot;, &quot;Insert trash&quot;);
+       delay(3000);
+       updateIdleDisplay();
+     } else if (!innerHatchClosed) {
+       showError(&quot;HATCH OPEN&quot;, &quot;Close inner hatch&quot;);
+       delay(3000);
+       updateIdleDisplay();
+     } else {
+       // All conditions met - start cycle
+       runCycle();
+     }
+   }
+ }
+ lastBtn = btn;
+ delay(50);
+}
+
+
+// Check if can is present using ToF sensor
+bool checkForCan() {
+ if (!tofWorking) return false;
+  // Check if data is ready
+ if (vl53.dataReady()) {
+   int16_t distance = vl53.distance();
+
+   // Clear the interrupt
+   vl53.clearInterrupt();
+
+   // Check for valid reading
+   if (distance == -1) {
+     return trashPresent; // Keep previous state if reading failed
+   }
+
+   // Add to rolling average
+   distanceReadings[distanceIndex] = distance;
+   distanceIndex = (distanceIndex + 1) % NUM_READINGS;
+
+   // Calculate average
+   int sum = 0;
+   for (int i = 0; i &lt; NUM_READINGS; i++) {
+     sum += distanceReadings[i];
+   }
+   int avgDistance = sum / NUM_READINGS;
+
+   // Can is present if distance is less than threshold
+   return (avgDistance &lt; CAN_PRESENT_THRESHOLD);
+ }
+  return trashPresent; // Keep previous state if no new data
+}
+
+
+// Check limit switch during cycle - returns false if opened (abort condition)
+bool checkLimitSwitch() {
+ int switchState = digitalRead(limitSwitchPin);
+ bool innerHatchClosed = (switchState == LOW);
+  if (!innerHatchClosed) {
+   Serial.println(F(&quot;!!!!! LIMIT SWITCH OPEN - ABORTING CYCLE !!!!!&quot;));
+   cycleAborted = true;
+
+   // EMERGENCY STOP
+   hatchServo.write(STOP);
+
+   showError(&quot;CYCLE ABORTED&quot;, &quot;Hatch opened!&quot;);
+
+   delay(5000);
+
+   // Reset and return to idle
+   updateIdleDisplay();
+   return false;
+ }
+  return true;
+}
+
+
+// Delay function that monitors limit switch
+bool safeDelay(unsigned long ms) {
+ unsigned long startTime = millis();
+ while (millis() - startTime &lt; ms) {
+   if (!checkLimitSwitch()) {
+     return false; // Abort
+   }
+   delay(10); // Check every 10ms
+ }
+ return true; // Completed successfully
+}
+
+
+void updateIdleDisplay() {
+ if (trashPresent) {
+   setAllLEDs(strip.Color(0, 255, 255)); // CYAN - Ready
+
+   if (oledWorking) {
+     display.clearDisplay();
+     display.setTextSize(1);
+     display.setTextColor(WHITE);
+     display.setCursor(0, 0);
+     display.println(F(&quot;TRASH DETECTED&quot;));
+     display.println(F(&quot;Ready to eject&quot;));
+     display.println(F(&quot;Press button&quot;));
+     display.display();
+   }
+ } else {
+   setAllLEDs(strip.Color(0, 100, 255)); // BLUE - Waiting
+
+   if (oledWorking) {
+     display.clearDisplay();
+     display.setTextSize(1);
+     display.setTextColor(WHITE);
+     display.setCursor(0, 0);
+     display.println(F(&quot;WAITING&quot;));
+     display.println(F(&quot;Insert trash&quot;));
+     display.display();
+   }
+ }
+}
+
+
+void showError(const char* title, const char* msg) {
+ Serial.print(F(&quot;ERROR: &quot;));
+ Serial.println(title);
+  // Red pulse
+ for(int i = 0; i &lt; 3; i++) {
+   setAllLEDs(strip.Color(255, 0, 0));
+   delay(200);
+   setAllLEDs(strip.Color(0, 0, 0));
+   delay(200);
+ }
+ setAllLEDs(strip.Color(255, 0, 0));
+  if (oledWorking) {
+   display.clearDisplay();
+   display.setTextSize(1);
+   display.setTextColor(WHITE);
+   display.setCursor(0, 0);
+   display.println(F(&quot;ERROR&quot;));
+   display.println(title);
+   display.println(msg);
+   display.display();
+ }
+}
+
+
+void showPhase(const char* phase, const char* msg, uint32_t color) {
+ Serial.print(F(&quot;&gt;&gt;&gt; &quot;));
+ Serial.print(phase);
+ Serial.println(F(&quot; &lt;&lt;&lt;&quot;));
+  setAllLEDs(color);
+  if (oledWorking) {
+   display.clearDisplay();
+   display.setTextSize(1);
+   display.setTextColor(WHITE);
+   display.setCursor(0, 0);
+   display.println(phase);
+   display.println(msg);
+   display.println(F(&quot;DO NOT OPEN HATCH&quot;));
+   display.display();
+ }
+}
+
+
+void setAllLEDs(uint32_t color) {
+ for(int i = 0; i &lt; NUM_PIXELS; i++) {
+   strip.setPixelColor(i, color);
+ }
+ strip.show();
+}
+
+
+void runCycle() {
+ Serial.println(F(&quot;&quot;));
+ Serial.println(F(&quot;================================&quot;));
+ Serial.println(F(&quot;  EJECTION CYCLE STARTING&quot;));
+ Serial.println(F(&quot;================================&quot;));
+  cycleAborted = false;
+  // Double-check conditions before starting
+ if (!checkLimitSwitch()) {
+   Serial.println(F(&quot;ABORT: Limit switch not closed at start&quot;));
+   return;
+ }
+  if (!trashPresent) {
+   showError(&quot;NO TRASH&quot;, &quot;Can not detected&quot;);
+   delay(3000);
+   updateIdleDisplay();
+   return;
+ }
+  // PHASE 1 - DEPRESSURIZING
+ showPhase(&quot;PHASE 1&quot;, &quot;DEPRESSURIZING&quot;, strip.Color(255, 165, 0));
+ if (!safeDelay(8000)) return;
+  // PHASE 2 - OPENING HATCH
+ showPhase(&quot;PHASE 2&quot;, &quot;OPENING HATCH&quot;, strip.Color(255, 255, 0));
+ hatchServo.write(CCW);
+ if (!safeDelay(560)) {
+   hatchServo.write(STOP);
+   return;
+ }
+ hatchServo.write(STOP);
+ if (!safeDelay(7440)) return;
+  // PHASE 3 - EJECTING
+ showPhase(&quot;PHASE 3&quot;, &quot;EJECTING TRASH&quot;, strip.Color(255, 100, 0));
+ if (!safeDelay(6250)) return;
+  // Check if trash was ejected - take multiple readings
+ Serial.println(F(&quot;Checking if trash was ejected...&quot;));
+ if (!safeDelay(500)) return; // Give time for can to clear
+  if (tofWorking) {
+   // Clear old readings and take fresh ones
+   for (int i = 0; i &lt; NUM_READINGS; i++) {
+     distanceReadings[i] = EMPTY_DISTANCE;
+   }
+   distanceIndex = 0;
+
+   // Take multiple fresh readings
+   for (int i = 0; i &lt; NUM_READINGS * 2; i++) {
+     checkForCan();
+     if (!safeDelay(100)) return;
+   }
+
+   // Check current state
+   bool canStillPresent = checkForCan();
+
+   if (vl53.dataReady()) {
+     int16_t distance = vl53.distance();
+     vl53.clearInterrupt();
+
+     Serial.print(F(&quot;Post-ejection distance: &quot;));
+     Serial.print(distance);
+     Serial.print(F(&quot;mm (~&quot;));
+     Serial.print(distance / 25.4, 1);
+     Serial.println(F(&quot;in)&quot;));
+   }
+
+   if (canStillPresent) {
+     showError(&quot;EJECT FAILED&quot;, &quot;Can still there&quot;);
+     Serial.println(F(&quot;WARNING: Trash not ejected!&quot;));
+     if (!safeDelay(3000)) return;
+
+     // Continue to close hatch for safety
+     Serial.println(F(&quot;Continuing to close hatch...&quot;));
+   } else {
+     Serial.println(F(&quot;SUCCESS: Trash ejected!&quot;));
+   }
+ }
+  // PHASE 4 - CLOSING HATCH
+ showPhase(&quot;PHASE 4&quot;, &quot;CLOSING HATCH&quot;, strip.Color(255, 255, 0));
+ hatchServo.write(CW);
+ if (!safeDelay(610)) {
+   hatchServo.write(STOP);
+   return;
+ }
+ hatchServo.write(STOP);
+ if (!safeDelay(7390)) return;
+  // Verify hatch is closed
+ int timeout = 0;
+ while(digitalRead(limitSwitchPin) != LOW &amp;&amp; timeout &lt; 50) {
+   if (!safeDelay(100)) return;
+   timeout++;
+ }
+  if (digitalRead(limitSwitchPin) != LOW) {
+   showError(&quot;HATCH ERROR&quot;, &quot;Not closed&quot;);
+   Serial.println(F(&quot;WARNING: Hatch not secured!&quot;));
+   delay(5000);
+   updateIdleDisplay();
+   return;
+ } else {
+   Serial.println(F(&quot;Hatch secured&quot;));
+ }
+  // PHASE 5 - REPRESSURIZING
+ showPhase(&quot;PHASE 5&quot;, &quot;REPRESSURIZING&quot;, strip.Color(0, 255, 255));
+ if (!safeDelay(8000)) return;
+  // COMPLETE
+ setAllLEDs(strip.Color(0, 255, 0)); // GREEN
+  if (oledWorking) {
+   display.clearDisplay();
+   display.setTextSize(1);
+   display.setTextColor(WHITE);
+   display.setCursor(0, 0);
+   display.println(F(&quot;CYCLE COMPLETE&quot;));
+   display.println(F(&quot;Trash ejected&quot;));
+   display.println(F(&quot;Safe to open&quot;));
+   display.display();
+ }
+  Serial.println(F(&quot;================================&quot;));
+ Serial.println(F(&quot;  CYCLE COMPLETE&quot;));
+ Serial.println(F(&quot;================================&quot;));
+ Serial.println(F(&quot;&quot;));
+  delay(5000);
+ hatchServo.write(STOP);
+  // Reset state
+ delay(1000);
+  // Clear the averaging buffer
+ for (int i = 0; i &lt; NUM_READINGS; i++) {
+   distanceReadings[i] = EMPTY_DISTANCE;
+ }
+ distanceIndex = 0;
+  trashPresent = false;
+ lastTrashState = false;
+ updateIdleDisplay();
+}
+</code></pre></details><p class="cap"><a href="../assets/code/airlock.ino" download>Download the sketch (airlock.ino)</a></p><p class="sec-up"><a href="#sections">Jump to a section ↑</a></p></section><section class="case-sec wide" id="decisions-i-made"><h2>Decisions I made</h2><ul class="plain"><li>I let a single limit switch, pressed directly by the door, decide whether a cycle can run, because one sensor I could trust was better than several finicky ones.</li><li>The distance sensor averages its last five readings, so one bad reading can’t start a cycle or count a failed ejection as a success.</li><li>Reviewers at our December review asked us to cut down on failure points, so we moved both subsystems onto a single Arduino Nano.</li><li>I tuned the servo timing by hand until it was right: 560 ms to open the outer hatch and 610 ms to close it.</li><li>The electronics sit on permaboard and unplug at header pins, so a broken part can be swapped out without rewiring anything.</li></ul><p class="sec-up"><a href="#sections">Jump to a section ↑</a></p></section><section class="case-sec wide" id="problems-we-hit"><h2>Problems we hit</h2><ul class="plain"><li><b>Two subsystems, two teams.</b> Sophia and I built the airlock while Mohammad and Ian built the ejector, so we had to work out the timing between them together, and we tested each one on its own before connecting them.</li><li><b>Stopping everything at once.</b> An abort had to reach both the servo and the stepper, not just whichever motor happened to be running.</li></ul><p class="sec-up"><a href="#sections">Jump to a section ↑</a></p></section><section class="case-sec wide" id="the-build-up-close"><h2>The build, up close</h2><div class="strip"><div class="strip-row"><button type="button" class="pic plain" style="flex:1.333" data-cap="The control panel: LED strip, start button and screen"><img src="../assets/img/wos/panel.webp" alt="The top of the airlock: a strip of 12 LEDs, the start button and the OLED screen" width="1400" height="1050" loading="lazy"><span class="pic-cap">The control panel: LED strip, start button and screen</span></button><button type="button" class="pic plain" style="flex:0.750" data-cap="The limit switch at the inner hatch"><img src="../assets/img/wos/switch.webp" alt="The limit switch mounted at the inner hatch frame" width="900" height="1200" loading="lazy"><span class="pic-cap">The limit switch at the inner hatch</span></button></div><div class="strip-row"><button type="button" class="pic plain" style="flex:0.717" data-cap="Cycle complete: the strip turns green"><img src="../assets/img/wos/complete.webp" alt="The LED strip lit green and the screen reading cycle complete" width="645" height="900" loading="lazy"><span class="pic-cap">Cycle complete: the strip turns green</span></button><button type="button" class="pic plain" style="flex:0.590" data-cap="Mid-cycle abort: the strip flashes red"><img src="../assets/img/wos/abort.webp" alt="The LED strip flashing red after the inner hatch opened mid-cycle" width="531" height="900" loading="lazy"><span class="pic-cap">Mid-cycle abort: the strip flashes red</span></button></div><div class="strip-row"><button type="button" class="pic plain" style="flex:1.778" data-cap="A frame from our full demo"><img src="../assets/img/wos/demo.webp" alt="The finished airlock running on a table during the full demo" width="1280" height="720" loading="lazy"><span class="pic-cap">A frame from our full demo</span></button></div></div><p class="cap">The system boots in 2 seconds, depressurizing and repressurizing take 2 seconds each, and the LED strip changes color with every phase.</p><p class="sec-up"><a href="#sections">Jump to a section ↑</a></p></section><section class="case-sec wide" id="what-we-planned-next"><h2>What we planned next</h2><ul class="plain"><li>Move the electronics off permaboard and tidy up the wiring with heat shrink and cable channels.</li><li>Run a real pressurization cycle instead of a timed simulation.</li><li>Replace the rubber band in the ejector with a spring, and add gaskets along the hatch edges.</li></ul><p class="sec-up"><a href="#sections">Jump to a section ↑</a></p></section><section class="case-sec wide" id="how-it-got-here"><h2>How it got here</h2><ol class="log">
   <li><b>Sep 2025</b> Our team formed, and Sophia and I took on the airlock.</li>
   <li><b>Nov 2025</b> We had a first working prototype on VEX and Arduino.</li>
   <li><b>Dec 2025</b> At the preliminary review, NASA asked us to add backups, like a manual crank, and to cut failure points by running everything on one Arduino.</li>
