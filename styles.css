@@ -906,3 +906,4 @@ html[data-view="a11y"] .skill-card { display: block !important; }
 html[data-view="a11y"] .dateline span { white-space: normal !important; }
 html[data-view="a11y"] body { overflow-x: hidden; }
 html[data-view="a11y"] main, html[data-view="a11y"] .site-head { overflow-wrap: anywhere; }
+.facts-bar { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
