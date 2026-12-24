@@ -100,7 +100,346 @@ bool checkLimitSwitch() {
 
 // Add to rolling average
 distanceReadings[distanceIndex] = distance;
-distanceIndex = (distanceIndex + 1) % NUM_READINGS;</code></pre><figcaption>If the inner hatch opens, the cycle aborts and the servo stops. The distance sensor averages its last five readings.</figcaption></figure></div><p class="cap">From my code for the airlock side, Arduino C++. The whole sketch is one file of about 530 lines, and you can read all of it below. The ejector’s rack-and-pinion stepper, which Mohammad and Ian built, ran on code Mohammad added, so it isn’t in this file, but my abort stopped the stepper too.</p><details class="code-full"><summary>Read the whole sketch</summary><pre><code>#include &lt;Adafruit_NeoPixel.h&gt;
+distanceIndex = (distanceIndex + 1) % NUM_READINGS;</code></pre><figcaption>If the inner hatch opens, the cycle aborts and the servo stops. The distance sensor averages its last five readings.</figcaption></figure></div><p class="cap">From my airlock-only sketch, Arduino C++. When we moved both subsystems onto one Nano, Mohammad added the stepper code for the ejector he and Ian built, and the abort stopped the stepper too. Both full sketches are below.</p><figure class="code"><pre><code>bool abortRequested() {
+  if (!hatchClosed()) return true;
+  if (buttonPressed()) return true;
+  return false;
+}
+
+bool safeStepperMove(long totalSteps) {
+  stepperEnable();
+  long moved = 0;
+  while (moved &lt; totalSteps) {
+    if (abortRequested()) {
+      stepperDisable();
+      return false;
+    }
+    long remaining = totalSteps - moved;
+    int thisChunk = remaining &gt;= STEP_CHUNK ? STEP_CHUNK : remaining;
+    ejectStepper.step(thisChunk);
+    moved += thisChunk;
+  }
+  stepperDisable();
+  return true;
+}</code></pre><figcaption>From the combined sketch: the stepper pushes the trash out 10 steps at a time and checks for an abort between chunks, so opening the hatch or pressing the button stops it mid-push. Mohammad added the stepper code.</figcaption></figure><details class="code-full"><summary>Read the combined sketch (airlock plus Mohammad’s stepper)</summary><pre><code>#include &lt;Wire.h&gt;
+#include &lt;Adafruit_GFX.h&gt;
+#include &lt;Adafruit_SSD1306.h&gt;
+#include &lt;Adafruit_NeoPixel.h&gt;
+#include &lt;Servo.h&gt;
+#include &lt;Stepper.h&gt;
+
+// oled variables
+#define SCREEN_WIDTH 128
+#define SCREEN_HEIGHT 32
+#define OLED_RESET -1
+Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &amp;Wire, OLED_RESET);
+bool oledWorking = false;
+
+// pins
+const int NEOPIXEL_PIN     = 12;
+const int LIMIT_SWITCH_PIN = 9;
+const int BUTTON_PIN       = 4;
+const int SERVO_PIN        = 8;
+const int STBY_PIN         = 5;
+
+const int STEPPER_PIN_1 = 2;
+const int STEPPER_PIN_2 = 3;
+const int STEPPER_PIN_3 = 6;
+const int STEPPER_PIN_4 = 7;
+
+// neo pixel object
+const int NUM_PIXELS = 4;
+Adafruit_NeoPixel strip(NUM_PIXELS, NEOPIXEL_PIN, NEO_GRB + NEO_KHZ800);
+
+// servo object
+Servo hatchServo;
+
+const int SERVO_CLOSED_ANGLE = 0;
+const int SERVO_OPEN_ANGLE   = 120;
+const unsigned long SERVO_MOVE_MS = 1000;
+
+// stepper object
+const int MOTOR_STEPS_PER_REV = 200;
+Stepper ejectStepper(MOTOR_STEPS_PER_REV, STEPPER_PIN_1, STEPPER_PIN_2, STEPPER_PIN_3, STEPPER_PIN_4);
+
+const int STEPPER_RPM = 30;
+const long EJECT_STEPS = 2500;
+const int STEP_CHUNK = 10;
+
+// phase timing in ms
+const unsigned long T_DEPRESSURIZE = 2000;
+const unsigned long T_EJECT_PAUSE  = 1000;
+const unsigned long T_REPRESSURIZE = 8000;
+
+// button
+bool buttonPressed() {
+  return digitalRead(BUTTON_PIN) == LOW;
+}
+
+void waitForButtonRelease() {
+  while (buttonPressed()) {
+    delay(10);
+  }
+}
+
+
+bool hatchClosed() {
+  return digitalRead(LIMIT_SWITCH_PIN) == HIGH;
+}
+
+void setAllLEDs(uint32_t color) {
+  for (int i = 0; i &lt; NUM_PIXELS; i++) {
+    strip.setPixelColor(i, color);
+  }
+  strip.show();
+}
+
+void showText(const char* a, const char* b = &quot;&quot;, const char* c = &quot;&quot;) {
+  if (!oledWorking) return;
+
+  display.clearDisplay();
+  display.setTextSize(1);
+  display.setTextColor(SSD1306_WHITE, SSD1306_BLACK);
+  display.setCursor(0, 0);
+
+  display.println(a);
+  display.println(b);
+  display.println(c);
+
+  display.display();
+}
+
+// servo helpers
+void moveServo(int angle) {
+  hatchServo.attach(SERVO_PIN);
+  delay(50);
+
+  hatchServo.write(angle);
+  delay(SERVO_MOVE_MS);
+
+  hatchServo.detach();
+}
+
+void openHatchServo() {
+  moveServo(SERVO_OPEN_ANGLE);
+}
+
+void closeHatchServo() {
+  moveServo(SERVO_CLOSED_ANGLE);
+}
+
+// stepper driver on and off
+void stepperEnable() {
+  digitalWrite(STBY_PIN, HIGH);
+  delay(5);
+}
+
+void stepperDisable() {
+  digitalWrite(STBY_PIN, LOW);
+}
+
+// abort if the hatch opens or the button is pressed
+bool abortRequested() {
+  if (!hatchClosed()) return true;
+  if (buttonPressed()) return true;
+  return false;
+}
+
+void abortCycleUI() {
+  stepperDisable();
+
+  setAllLEDs(strip.Color(255, 0, 0));
+  closeHatchServo();
+  showText(&quot;CYCLE ABORTED&quot;, &quot;Button pressed or&quot;, &quot;hatch opened&quot;);
+
+
+  delay(1500);
+  waitForButtonRelease();
+}
+
+bool safeDelay(unsigned long ms, bool checkHatch) {
+  unsigned long start = millis();
+
+  while (millis() - start &lt; ms) {
+    if (buttonPressed()) return false;
+    if (checkHatch &amp;&amp; !hatchClosed()) return false;
+    delay(10);
+  }
+
+  return true;
+}
+
+bool safeStepperMove(long totalSteps) {
+  stepperEnable();
+
+  long moved = 0;
+
+  while (moved &lt; totalSteps) {
+    if (abortRequested()) {
+      stepperDisable();
+      return false;
+    }
+
+    long remaining = totalSteps - moved;
+    int thisChunk = remaining &gt;= STEP_CHUNK ? STEP_CHUNK : remaining;
+
+    ejectStepper.step(thisChunk);
+    moved += thisChunk;
+  }
+
+  stepperDisable();
+  return true;
+}
+
+// startup splash
+void startupSplash() {
+  if (!oledWorking) return;
+
+  display.clearDisplay();
+  display.display();
+  delay(100);
+
+  display.clearDisplay();
+  display.setTextSize(2);
+  display.setTextColor(SSD1306_WHITE, SSD1306_BLACK);
+  display.setCursor(10, 8);
+  display.print(&quot;TRASH&quot;);
+  display.display();
+
+  delay(900);
+
+  display.clearDisplay();
+  display.display();
+  delay(50);
+
+  display.clearDisplay();
+  display.setTextSize(2);
+  display.setTextColor(SSD1306_WHITE, SSD1306_BLACK);
+  display.setCursor(5, 8);
+  display.print(&quot;EJECTOR&quot;);
+  display.display();
+
+  delay(900);
+
+  display.clearDisplay();
+  display.display();
+}
+
+
+void idleScreen() {
+  if (!hatchClosed()) {
+    setAllLEDs(strip.Color(255, 80, 0));
+    showText(&quot;CLOSE HATCH&quot;, &quot;Limit not pressed&quot;, &quot;Then press button&quot;);
+  } else {
+    setAllLEDs(strip.Color(0, 0, 255));
+    showText(&quot;READY&quot;, &quot;Hatch closed OK&quot;, &quot;Press button&quot;);
+  }
+}
+
+// full ejection cycle
+void runCycle() {
+  if (!hatchClosed()) return;
+
+  waitForButtonRelease();
+
+  setAllLEDs(strip.Color(255, 165, 0));
+  showText(&quot;PHASE 1&quot;, &quot;DEPRESSURIZING&quot;, &quot;Do not open hatch&quot;);
+
+  if (!safeDelay(T_DEPRESSURIZE, true)) {
+    abortCycleUI();
+    return;
+  }
+
+  setAllLEDs(strip.Color(255, 255, 0));
+  showText(&quot;PHASE 2&quot;, &quot;OPENING HATCH&quot;, &quot;&quot;);
+
+  openHatchServo();
+
+  if (!safeDelay(500, false)) {
+    abortCycleUI();
+    return;
+  }
+
+  setAllLEDs(strip.Color(255, 120, 0));
+  showText(&quot;PHASE 3&quot;, &quot;EJECTING TRASH&quot;);
+
+  if (!safeStepperMove(EJECT_STEPS)) {
+    abortCycleUI();
+    return;
+  }
+
+  if (!safeDelay(T_EJECT_PAUSE, false)) {
+    abortCycleUI();
+    return;
+  }
+
+  setAllLEDs(strip.Color(255, 255, 0));
+  showText(&quot;PHASE 4&quot;, &quot;CLOSING HATCH&quot;, &quot;&quot;);
+
+  closeHatchServo();
+
+  if (!safeDelay(500, false)) {
+    abortCycleUI();
+    return;
+  }
+
+  setAllLEDs(strip.Color(0, 255, 255));
+  showText(&quot;PHASE 5&quot;, &quot;REPRESSURIZING&quot;, &quot;&quot;);
+
+  if (!safeDelay(T_REPRESSURIZE, false)) {
+    abortCycleUI();
+    return;
+  }
+
+  setAllLEDs(strip.Color(0, 255, 0));
+  showText(&quot;CYCLE COMPLETE&quot;, &quot;Safe to open&quot;, &quot;&quot;);
+
+  delay(2000);
+  waitForButtonRelease();
+}
+
+// setup
+void setup() {
+  Serial.begin(9600);
+
+  pinMode(BUTTON_PIN, INPUT_PULLUP);
+  pinMode(LIMIT_SWITCH_PIN, INPUT_PULLUP);
+  pinMode(STBY_PIN, OUTPUT);
+
+  stepperDisable();
+
+  strip.begin();
+  strip.setBrightness(40);
+  strip.show();
+
+  Wire.begin();
+  Wire.setClock(100000L);
+
+  oledWorking = display.begin(SSD1306_SWITCHCAPVCC, 0x3C);
+
+  if (oledWorking) {
+    display.clearDisplay();
+    display.display();
+    delay(200);
+  }
+
+  ejectStepper.setSpeed(STEPPER_RPM);
+
+  closeHatchServo();
+
+  startupSplash();
+}
+
+void loop() {
+  idleScreen();
+
+  if (buttonPressed() &amp;&amp; hatchClosed()) {
+    runCycle();
+  }
+
+  delay(100);
+}
+</code></pre><p class="cap">I swapped a few joke comments for plain ones and removed a stray character, with no change to the code itself.</p></details><details class="code-full"><summary>Read my airlock-only sketch (with the distance sensor)</summary><pre><code>#include &lt;Adafruit_NeoPixel.h&gt;
 #include &lt;Wire.h&gt;
 #include &lt;Adafruit_GFX.h&gt;
 #include &lt;Adafruit_SSD1306.h&gt;
@@ -630,7 +969,7 @@ void runCycle() {
  lastTrashState = false;
  updateIdleDisplay();
 }
-</code></pre></details><p class="cap"><a href="../assets/code/airlock.ino" download>Download the sketch (airlock.ino)</a></p><p class="sec-up"><a href="#sections">Jump to a section ↑</a></p></section><section class="case-sec wide" id="decisions-i-made"><h2>Decisions I made</h2><ul class="plain"><li>I let a single limit switch, pressed directly by the door, decide whether a cycle can run, because one sensor I could trust was better than several finicky ones.</li><li>The distance sensor averages its last five readings, so one bad reading can’t start a cycle or count a failed ejection as a success.</li><li>Reviewers at our December review asked us to cut down on failure points, so we moved both subsystems onto a single Arduino Nano.</li><li>I tuned the servo timing by hand until it was right: 560 ms to open the outer hatch and 610 ms to close it.</li><li>The electronics sit on permaboard and unplug at header pins, so a broken part can be swapped out without rewiring anything.</li></ul><p class="sec-up"><a href="#sections">Jump to a section ↑</a></p></section><section class="case-sec wide" id="problems-we-hit"><h2>Problems we hit</h2><ul class="plain"><li><b>Two subsystems, two teams.</b> Sophia and I built the airlock while Mohammad and Ian built the ejector, so we had to work out the timing between them together, and we tested each one on its own before connecting them.</li><li><b>Stopping everything at once.</b> An abort had to reach both the servo and the stepper, not just whichever motor happened to be running. My abort stops the servo, and it stopped Mohammad’s stepper code too.</li></ul><p class="sec-up"><a href="#sections">Jump to a section ↑</a></p></section><section class="case-sec wide" id="the-build-up-close"><h2>The build, up close</h2><div class="strip"><div class="strip-row"><button type="button" class="pic plain" style="flex:1.333" data-cap="The control panel: LED strip, start button and screen"><img src="../assets/img/wos/panel.webp" alt="The top of the airlock: the LED strip, the start button and the OLED screen" width="1400" height="1050" loading="lazy"><span class="pic-cap">The control panel: LED strip, start button and screen</span></button><button type="button" class="pic plain" style="flex:0.750" data-cap="The limit switch at the inner hatch"><img src="../assets/img/wos/switch.webp" alt="The limit switch mounted at the inner hatch frame" width="900" height="1200" loading="lazy"><span class="pic-cap">The limit switch at the inner hatch</span></button></div><div class="strip-row"><button type="button" class="pic plain" style="flex:0.717" data-cap="Cycle complete: the strip turns green"><img src="../assets/img/wos/complete.webp" alt="The LED strip lit green and the screen reading cycle complete" width="645" height="900" loading="lazy"><span class="pic-cap">Cycle complete: the strip turns green</span></button><button type="button" class="pic plain" style="flex:0.590" data-cap="Mid-cycle abort: the strip flashes red"><img src="../assets/img/wos/abort.webp" alt="The LED strip flashing red after the inner hatch opened mid-cycle" width="531" height="900" loading="lazy"><span class="pic-cap">Mid-cycle abort: the strip flashes red</span></button></div><div class="strip-row"><button type="button" class="pic plain" style="flex:1.778" data-cap="A frame from our full demo"><img src="../assets/img/wos/demo.webp" alt="The finished airlock running on a table during the full demo" width="1280" height="720" loading="lazy"><span class="pic-cap">A frame from our full demo</span></button></div></div><p class="cap">In my final sketch, depressurizing and repressurizing each take 8 seconds, and the LED strip changes color with every phase.</p><p class="sec-up"><a href="#sections">Jump to a section ↑</a></p></section><section class="case-sec wide" id="what-we-planned-next"><h2>What we planned next</h2><ul class="plain"><li>Move the electronics off permaboard and tidy up the wiring with heat shrink and cable channels.</li><li>Run a real pressurization cycle instead of a timed simulation.</li><li>Replace the rubber band in the ejector with a spring, and add gaskets along the hatch edges.</li></ul><p class="sec-up"><a href="#sections">Jump to a section ↑</a></p></section><section class="case-sec wide" id="how-it-got-here"><h2>How it got here</h2><ol class="log">
+</code></pre></details><p class="cap">Download them: <a href="../assets/code/trash-ejector-combined.ino" download>combined sketch</a> · <a href="../assets/code/airlock.ino" download>airlock-only sketch</a></p><p class="sec-up"><a href="#sections">Jump to a section ↑</a></p></section><section class="case-sec wide" id="decisions-i-made"><h2>Decisions I made</h2><ul class="plain"><li>I let a single limit switch, pressed directly by the door, decide whether a cycle can run, because one sensor I could trust was better than several finicky ones.</li><li>The distance sensor averages its last five readings, so one bad reading can’t start a cycle or count a failed ejection as a success.</li><li>Reviewers at our December review asked us to cut down on failure points, so we moved both subsystems onto a single Arduino Nano.</li><li>I tuned the servo timing by hand until it was right: 560 ms to open the outer hatch and 610 ms to close it.</li><li>The electronics sit on permaboard and unplug at header pins, so a broken part can be swapped out without rewiring anything.</li></ul><p class="sec-up"><a href="#sections">Jump to a section ↑</a></p></section><section class="case-sec wide" id="problems-we-hit"><h2>Problems we hit</h2><ul class="plain"><li><b>Two subsystems, two teams.</b> Sophia and I built the airlock while Mohammad and Ian built the ejector, so we had to work out the timing between them together, and we tested each one on its own before connecting them.</li><li><b>Stopping everything at once.</b> An abort had to reach both the servo and the stepper, not just whichever motor happened to be running. My abort stops the servo, and it stopped Mohammad’s stepper code too.</li></ul><p class="sec-up"><a href="#sections">Jump to a section ↑</a></p></section><section class="case-sec wide" id="the-build-up-close"><h2>The build, up close</h2><div class="strip"><div class="strip-row"><button type="button" class="pic plain" style="flex:1.333" data-cap="The control panel: LED strip, start button and screen"><img src="../assets/img/wos/panel.webp" alt="The top of the airlock: the LED strip, the start button and the OLED screen" width="1400" height="1050" loading="lazy"><span class="pic-cap">The control panel: LED strip, start button and screen</span></button><button type="button" class="pic plain" style="flex:0.750" data-cap="The limit switch at the inner hatch"><img src="../assets/img/wos/switch.webp" alt="The limit switch mounted at the inner hatch frame" width="900" height="1200" loading="lazy"><span class="pic-cap">The limit switch at the inner hatch</span></button></div><div class="strip-row"><button type="button" class="pic plain" style="flex:0.717" data-cap="Cycle complete: the strip turns green"><img src="../assets/img/wos/complete.webp" alt="The LED strip lit green and the screen reading cycle complete" width="645" height="900" loading="lazy"><span class="pic-cap">Cycle complete: the strip turns green</span></button><button type="button" class="pic plain" style="flex:0.590" data-cap="Mid-cycle abort: the strip flashes red"><img src="../assets/img/wos/abort.webp" alt="The LED strip flashing red after the inner hatch opened mid-cycle" width="531" height="900" loading="lazy"><span class="pic-cap">Mid-cycle abort: the strip flashes red</span></button></div><div class="strip-row"><button type="button" class="pic plain" style="flex:1.778" data-cap="A frame from our full demo"><img src="../assets/img/wos/demo.webp" alt="The finished airlock running on a table during the full demo" width="1280" height="720" loading="lazy"><span class="pic-cap">A frame from our full demo</span></button></div></div><p class="cap">In the combined sketch, depressurizing takes 2 seconds and repressurizing takes 8, and the LED strip changes color with every phase.</p><p class="sec-up"><a href="#sections">Jump to a section ↑</a></p></section><section class="case-sec wide" id="what-we-planned-next"><h2>What we planned next</h2><ul class="plain"><li>Move the electronics off permaboard and tidy up the wiring with heat shrink and cable channels.</li><li>Run a real pressurization cycle instead of a timed simulation.</li><li>Replace the rubber band in the ejector with a spring, and add gaskets along the hatch edges.</li></ul><p class="sec-up"><a href="#sections">Jump to a section ↑</a></p></section><section class="case-sec wide" id="how-it-got-here"><h2>How it got here</h2><ol class="log">
   <li><b>Sep 2025</b> Our team formed, and Sophia and I took on the airlock.</li>
   <li><b>Nov 2025</b> We had a first working prototype on VEX and Arduino.</li>
   <li><b>Dec 2025</b> At the preliminary review, NASA asked us to add backups, like a manual crank, and to cut failure points by running everything on one Arduino.</li>
