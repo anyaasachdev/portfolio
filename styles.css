@@ -948,7 +948,7 @@ table.haz tbody th{font-weight:600}
 table.haz td.no{color:#b3261e;font-weight:600}
 @media (max-width:640px){table.haz{min-width:0;font-size:.82rem}table.haz th,table.haz td{padding:.45rem .4rem}table.haz thead th{font-size:.68rem;letter-spacing:.04em}}
 
-.also-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.also-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .also-row .also-all { grid-column: 1 / -1; justify-self: start; }
 @media (max-width: 980px) { .also-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 760px) { .also-row { grid-template-columns: 1fr; } .also-row .also-all { justify-self: stretch; } }
