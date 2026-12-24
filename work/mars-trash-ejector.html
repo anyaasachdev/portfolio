@@ -54,7 +54,7 @@
   <li><i style="--c:#ffd21f"></i><b>Close</b> The servo swings the outer hatch shut.</li>
   <li><i style="--c:#2bd7e6"></i><b>Repressurize</b> For 8 seconds, the chamber simulates refilling.</li>
   <li><i style="--c:#3ad16b"></i><b>Done</b> The screen says CYCLE COMPLETE, Safe to open.</li>
-  <li><i style="--c:#ff2a1a"></i><b>Abort</b> If the inner hatch opens or someone presses the button mid-cycle, the stepper stops, the LEDs turn red, the outer hatch closes and the screen says CYCLE ABORTED.</li>
+  <li><i style="--c:#ff2a1a"></i><b>Abort</b> If the inner hatch opens while the chamber depressurizes or the trash is being pushed out, or someone presses the button during a wait, the stepper stops, the LEDs turn red, the outer hatch closes and the screen says CYCLE ABORTED.</li>
 </ol><p class="cap">Each dot is the color our LED strip shows in that phase.</p><p><button type="button" class="btn alt" data-model="eject" aria-controls="ejModel">Open the 3D model</button></p>
 <div class="model" id="ejModel" hidden>
   <div class="ej-3d" id="eject3d" aria-hidden="true"></div>
