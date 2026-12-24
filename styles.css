@@ -435,7 +435,7 @@ h1, h2, h3 { font-weight: 560; letter-spacing: -0.018em; }
 .card.text-only h2 { font-size: 1.6rem; }
 .cycle-list i { box-shadow: 0 0 0 1px rgba(0,0,0,.35); }
 .contact-side figure { max-width: 320px; }
-.site-foot { padding-right: 200px; }
+.site-foot { padding-right: 0; }
 main { padding-bottom: 90px; }
 @media (max-width: 680px) {
   .site-foot { padding-right: 16px; padding-bottom: 80px; }
@@ -842,3 +842,56 @@ html[data-view="a11y"] .lead-build { display: none !important; }
 .yt-play:hover .yt-btn, .yt-play:focus-visible .yt-btn { background: var(--text); }
 html[data-view="a11y"] .yt-lite { aspect-ratio: auto; background: none; border: 0; }
 html[data-view="a11y"] .yt-play { display: none !important; }
+
+/* ---- round 11: front page and skills ---- */
+.ear { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px 36px; align-items: center; margin: 0 0 30px; padding: 16px 0; border-bottom: 1px solid var(--rule); }
+.ear p { margin: 0; font: 400 1.08rem/1.5 var(--serif); max-width: 70ch; }
+.ear .ear-acts { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.ear .btn { text-decoration: none; }
+.front .stories .story, .front .stories .story.text-only { display: block; padding: 0 0 18px; margin: 0 0 18px; }
+.front .stories .story h3 { font-size: 1.32rem; }
+.front .stories .latest { margin-top: 6px; }
+.lead .deck { font-style: normal; color: var(--text); }
+.lead-photo { margin-bottom: 8px; }
+.honors-band { margin: 40px 0 0; }
+.honors-band .honors { list-style: none; margin: 0 0 18px; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 28px; border: 0; }
+.honors-band .honors li { display: flex; flex-direction: column; gap: 4px; padding: 14px 0 0; border-top: 3px solid var(--text); }
+.honors-band .honors i { order: -1; font: 650 .72rem/1.4 var(--sans); font-style: normal; text-transform: uppercase; letter-spacing: .1em; color: var(--cobalt); margin: 0; }
+.honors-band .honors b { font: 650 1.12rem/1.25 var(--serif); }
+.honors-band .honors span { font: 400 .9rem/1.4 var(--sans); color: var(--muted); }
+.honors-band .also { max-width: 80ch; font-size: 1rem; }
+.skill-card { display: flex; flex-direction: column; gap: 4px; height: 100%; padding: 14px 14px 14px 0; text-decoration: none; color: var(--text); }
+.skill-card b { color: var(--text); text-decoration: underline; text-decoration-color: rgba(43, 76, 255, .45); text-underline-offset: 4px; }
+.skill-card span { color: var(--soft); }
+.skill-card .shown { font: 600 .85rem/1.3 var(--sans); font-style: normal; color: var(--cobalt); margin-top: 4px; }
+.skill-card:hover b { color: var(--cobalt); }
+.skill-card:hover .shown { text-decoration: underline; }
+.skill-list li { padding: 0; }
+@media (max-width: 980px) { .honors-band .honors { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 24px; } }
+@media (max-width: 680px) {
+  .ear { grid-template-columns: 1fr; padding: 14px 0; }
+  .ear .ear-acts { justify-content: flex-start; }
+  .ear .ear-acts .btn { flex: 1 1 auto; text-align: center; }
+}
+html[data-view="a11y"] .skill-card { display: block !important; }
+[tabindex="-1"]:focus { outline: none; }
+
+/* ---- round 12: visual polish ---- */
+.site-foot { box-sizing: border-box; width: calc(100% - 48px); max-width: calc(var(--wrap) - 48px); margin: 0 auto; padding: 18px 0 26px; }
+.site-head .mark .star { margin-left: .15em; vertical-align: .5em; width: .38em; height: .38em; }
+.honors-band .honors li { border-top: 1px solid var(--hair); }
+.honors-band .honors b { min-height: 2.5em; }
+.card-pic img { mix-blend-mode: multiply; }
+.stats span { display: block; line-height: 1.35; }
+.yt-lite, .case .case-sec > figure.photo { max-width: none; }
+.hon-list { max-width: none; }
+.skill-card span { font: 400 1rem/1.5 var(--serif); }
+.kicker { text-wrap: balance; }
+.tile-scope { background: radial-gradient(circle, rgba(43,76,255,.35) 1.2px, transparent 1.6px) 0 0 / 14px 14px, var(--paper-2, #e8e0cf); color: var(--cobalt); }
+.tile-scope b { background: var(--paper-2, #e8e0cf); padding: 4px 10px; }
+.tile-scope small { background: var(--paper-2, #e8e0cf); padding: 2px 8px; color: var(--text); }
+@media (max-width: 680px) {
+  .section-nav { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-evenly; column-gap: 12px; }
+  .home-head .nameplate, .flag .nameplate { margin-top: 12px; }
+  .honors-band .honors b { min-height: 0; }
+}

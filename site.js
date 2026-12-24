@@ -631,3 +631,17 @@ document.querySelectorAll('.yt-lite').forEach(box => {
     f.focus();
   });
 });
+
+// same-page links scroll here directly, so they work even when the page sits inside another page
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href^="#"]');
+  if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey) return;
+  const id = decodeURIComponent(a.getAttribute('href').slice(1));
+  const el = id ? document.getElementById(id) : null;
+  if (!el) return;
+  e.preventDefault();
+  el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  try { history.replaceState(null, '', '#' + id); } catch (_) {}
+  if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
+  el.focus({ preventScroll: true });
+});
