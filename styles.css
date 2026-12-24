@@ -938,3 +938,11 @@ html[data-view="a11y"] main, html[data-view="a11y"] .site-head { overflow-wrap: 
 ol.plain.steps { list-style: none; counter-reset: st; padding: 0; margin: 0; }
 ol.plain.steps li { counter-increment: st; position: relative; padding: 0 0 12px 40px; }
 ol.plain.steps li::before { content: counter(st); position: absolute; left: 0; top: 0; width: 26px; height: 26px; border: 1px solid var(--cobalt); color: var(--cobalt); border-radius: 50%; font: 650 .8rem/26px var(--sans); text-align: center; }
+
+.haz-wrap{overflow-x:auto;margin:1.1rem 0 1.3rem}
+table.haz{border-collapse:collapse;width:100%;font-size:.95rem;min-width:30rem}
+table.haz th,table.haz td{text-align:left;padding:.55rem .7rem;border-bottom:1px solid var(--rule,#cfc6b4);vertical-align:top}
+table.haz thead th{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;border-bottom:2px solid currentColor}
+table.haz tbody th{font-weight:600}
+table.haz td.no{color:#b3261e;font-weight:600}
+@media (max-width:640px){table.haz{min-width:0;font-size:.82rem}table.haz th,table.haz td{padding:.45rem .4rem}table.haz thead th{font-size:.68rem;letter-spacing:.04em}}
