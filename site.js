@@ -616,3 +616,18 @@ document.querySelectorAll('[data-model]').forEach((b) => b.addEventListener('cli
   byId.forEach((a, id) => { const el = document.getElementById(id); if (el) io.observe(el); });
   document.querySelectorAll('.toc-m a').forEach(a => a.addEventListener('click', () => a.closest('details').removeAttribute('open')));
 })();
+
+// play the demo video only when asked, so YouTube loads nothing until then
+document.querySelectorAll('.yt-lite').forEach(box => {
+  const btn = box.querySelector('.yt-play');
+  if (!btn) return;
+  btn.addEventListener('click', () => {
+    const f = document.createElement('iframe');
+    f.src = `https://www.youtube-nocookie.com/embed/${box.dataset.yt}?autoplay=1&rel=0`;
+    f.title = 'Waste of Space prototype demo';
+    f.allow = 'autoplay; encrypted-media; picture-in-picture';
+    f.allowFullscreen = true;
+    btn.replaceWith(f);
+    f.focus();
+  });
+});
