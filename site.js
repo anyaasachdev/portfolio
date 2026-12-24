@@ -28,7 +28,7 @@ const A = {
   team: ['What would you bring to a team?', `i’ll own the boring parts. on our NASA team that meant every solder joint and a limit switch checked every 10 ms. and i can explain it afterward to people who weren’t in the room.`],
   nasa: ['What did you build for NASA?', `my senior year i led a four-person NASA HUNCH team. sophia and i built the airlock: she built the chassis and i did all of its electronics, wiring, soldering, sensors and every line of control code. mohammad and ian built the ejector that pushes the trash out. NASA kept the prototype after our final design review in houston. <a href="${ROOT}work/mars-trash-ejector.html">the full build</a>`],
   interlock: ['How does the airlock keep the air in?', `the inner hatch has to be sealed before anything moves. every wait in the cycle checks a limit switch on it every 10 ms, and if someone opens it mid-cycle, the cycle aborts and the servo stops. a distance sensor also checks the trash actually left. <a href="${ROOT}work/mars-trash-ejector.html">see the cycle</a>`],
-  synth: ['What’s the synth?', `a pocket chord synth i’m designing from scratch, with a two-octave keyboard and six chord buttons. hold a chord type, press one note, and the whole chord plays. the case, wiring and first firmware are designed, and nothing’s built yet. <a href="${ROOT}work/synth.html">see the design here</a>`],
+  synth: ['What’s the synth?', `a pocket chord synth i’m designing from scratch, with a two-octave keyboard and six chord buttons. hold a chord type, press one note, and the whole chord plays. it’s in progress: the case, wiring and first firmware are designed, and ordering parts comes next. <a href="${ROOT}work/synth.html">see the design here</a>`],
   synthhard: ['What’s the hardest part of the synth?', 'pins. the ESP32 screen board leaves only a handful free, so i gave up the SD card and serial printing and moved every key and knob onto two I²C chips. one interrupt wakes the ESP32 when a knob turns.'],
   signalscope: ['What’s SignalScope?', `a live map of parks on the air activations with band and solar conditions beside it. <a href="${ROOT}work/signalscope.html">more here</a>`],
   ham: ['Why ham radio?', 'i got my technician license in september 2026 and my general in october, callsign KE2JDL, and i’m part of W2SZ, RPI’s amateur radio club. SignalScope came out of wanting one place to see who’s on the air right now and which bands are actually open.'],
@@ -603,7 +603,7 @@ document.querySelectorAll('[data-model]').forEach((b) => b.addEventListener('cli
 (() => {
   const links = [...document.querySelectorAll('.rail-toc a')];
   if (!links.length || !('IntersectionObserver' in window)) return;
-  const byId = new Map(links.map(a => [a.getAttribute('href').slice(1), a]));
+  const byId = new Map(links.map(a => [a.dataset.jump || (a.getAttribute('href') || '#').slice(1), a]));
   const seen = new Set();
   const mark = () => {
     const ids = [...byId.keys()].filter(id => seen.has(id));
@@ -635,15 +635,38 @@ document.querySelectorAll('.yt-lite').forEach(box => {
 });
 
 // same-page links scroll here directly, so they work even when the page sits inside another page
-document.addEventListener('click', e => {
-  const a = e.target.closest('a[href^="#"]');
-  if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey) return;
-  const id = decodeURIComponent(a.getAttribute('href').slice(1));
+// whose own scripts catch link clicks: each same-page link loses its href and gets a data-jump instead
+const jumpTo = (id) => {
   const el = id ? document.getElementById(id) : null;
-  if (!el) return;
-  e.preventDefault();
-  el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  if (!el) return false;
+  const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const top = el.getBoundingClientRect().top + window.scrollY - 16;
+  const se = document.scrollingElement || document.documentElement;
+  if (se.scrollHeight > window.innerHeight + 4) window.scrollTo({ top, behavior: smooth ? 'smooth' : 'auto' });
+  else el.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
   try { history.replaceState(null, '', '#' + id); } catch (_) {}
   if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
   el.focus({ preventScroll: true });
+  return true;
+};
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  const id = decodeURIComponent(a.getAttribute('href').slice(1));
+  if (!id || !document.getElementById(id)) return;
+  a.dataset.jump = id;
+  a.removeAttribute('href');
+  a.setAttribute('role', 'link');
+  a.setAttribute('tabindex', '0');
 });
+const onJump = e => {
+  const a = e.target.closest && e.target.closest('[data-jump]');
+  if (!a) return;
+  if (e.type === 'keydown' && e.key !== 'Enter') return;
+  e.preventDefault();
+  e.stopPropagation();
+  const box = a.closest('details.toc-m');
+  if (box) box.removeAttribute('open');
+  jumpTo(a.dataset.jump);
+};
+window.addEventListener('click', onJump, true);
+window.addEventListener('keydown', onJump, true);
+if (location.hash) setTimeout(() => jumpTo(decodeURIComponent(location.hash.slice(1))), 60);

@@ -907,3 +907,11 @@ html[data-view="a11y"] .dateline span { white-space: normal !important; }
 html[data-view="a11y"] body { overflow-x: hidden; }
 html[data-view="a11y"] main, html[data-view="a11y"] .site-head { overflow-wrap: anywhere; }
 .facts-bar { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+
+[data-jump] { cursor: pointer; }
+.site-foot p.foot-note, html[data-view="a11y"] .site-foot p.foot-note { display: block !important; }
+.job-feature { border: 1px solid var(--rule); border-top: 4px solid var(--cobalt); background: var(--card, transparent); padding: 22px 24px 18px; margin: 0 0 40px; }
+.job-feature h2 { font: 650 1.7rem/1.15 var(--serif); margin: 4px 0 10px; }
+.job-feature > p:not(.kicker) { max-width: 46rem; margin: 0 0 18px; }
+.job-feature .stats { margin-bottom: 14px; }
+@media (max-width: 700px) { .job-feature { padding: 18px 16px 14px; } .job-feature .stats { grid-template-columns: 1fr; } }
