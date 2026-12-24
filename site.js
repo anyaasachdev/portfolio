@@ -27,7 +27,7 @@ const topicsEl = document.getElementById('chatTopics');
 const A = {
   team: ['What would you bring to a team?', `i’ll own the boring parts. on our NASA team that meant every solder joint and a limit switch checked every 10 ms. and i can explain it afterward to people who weren’t in the room.`],
   nasa: ['What did you build for NASA?', `my senior year i led a four-person NASA HUNCH team. sophia and i built the airlock: she designed the chassis in CAD and i did all of its electronics, wiring, soldering, sensors and every line of control code. mohammad and ian built the ejector that pushes the trash out. NASA kept the prototype after our final design review in houston. <a href="${ROOT}work/mars-trash-ejector.html">the full build</a>`],
-  interlock: ['How does the airlock keep the air in?', `the inner hatch has to be sealed before anything moves. every wait in the cycle checks a limit switch on it every 10 ms, and if someone opens it mid-cycle, the cycle aborts and the servo stops. a distance sensor also checks the trash actually left. <a href="${ROOT}work/mars-trash-ejector.html">see the cycle</a>`],
+  interlock: ['How does the airlock keep the air in?', `the inner hatch has to be sealed before anything moves. every wait in the cycle checks a limit switch on it every 10 ms, and if someone opens it mid-cycle, the cycle aborts and the hatch closes. pressing the button aborts it too, and the abort stops the ejector's stepper mid-push. <a href="${ROOT}work/mars-trash-ejector.html">see the cycle</a>`],
   synth: ['What’s the synth?', `a pocket chord synth i’m designing from scratch, with a two-octave keyboard and six chord buttons. hold a chord type, press one note, and the whole chord plays. it’s in progress: the case, wiring and first firmware are designed, and ordering parts comes next. <a href="${ROOT}work/synth.html">see the design here</a>`],
   synthhard: ['What’s the hardest part of the synth?', 'pins. the ESP32 screen board leaves only a handful free, so i gave up the SD card and serial printing and moved every key and knob onto two I²C chips. one interrupt wakes the ESP32 when a knob turns.'],
   signalscope: ['What’s SignalScope?', `a live map of parks on the air activations with band and solar conditions beside it. <a href="${ROOT}work/signalscope.html">more here</a>`],
@@ -509,9 +509,9 @@ async function startEjector() {
   const STEPS = [
     { t: 1.6, say: '1. Load the trash, then close and bolt the inner hatch. The limit switch reads closed.', top: 'READY', bottom: 'Press button', led: 0x2bd7e6 },
     { t: 1.0, say: '2. Depressurize. Ours simulates the pressure release.', top: 'DEPRESSURIZE', bottom: 'Do not open hatch', led: 0xff8a1f },
-    { t: 0.9, say: '3. The servo opens the outer hatch in 560 ms.', top: 'OPEN HATCH', bottom: 'Do not open hatch', led: 0xffd21f },
+    { t: 0.9, say: '3. The servo swings the outer hatch open.', top: 'OPEN HATCH', bottom: 'Do not open hatch', led: 0xffd21f },
     { t: 1.6, say: '4. Eject. The stepper drives the rack through the slip gear at 125:1.', top: 'EJECT TRASH', bottom: 'Do not open hatch', led: 0xff5a1f },
-    { t: 1.1, say: '5. The plunger returns, the hatch closes in 610 ms, and the chamber repressurizes.', top: 'REPRESSURIZE', bottom: 'Do not open hatch', led: 0x7ec8ff },
+    { t: 1.1, say: '5. The hatch closes and the chamber repressurizes.', top: 'REPRESSURIZE', bottom: 'Do not open hatch', led: 0x7ec8ff },
     { t: 0.8, say: '6. Cycle complete. Safe to open.', top: 'CYCLE COMPLETE', bottom: 'Safe to open', led: 0x3ad16b },
   ];
   let state = 'idle', step = -1, stepT = 0, flying = null, abortT = 0;
