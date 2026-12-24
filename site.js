@@ -42,6 +42,8 @@ const A = {
   next: ['What are you working on now?', 'wiring the first prototype of the synth (hold major, press C, hear a C major chord) and laying out the next issue of the Poly.'],
   code: ['Where can I see your code?', 'on <a href="https://github.com/anyaasachdev">GitHub</a>. SignalScope is the newest thing there.'],
   internship: ['Are you open to internships?', `yes, for summer 2027, in hardware, embedded systems or software. email me at <a href="mailto:sachda2@rpi.edu">sachda2@rpi.edu</a>, or grab my <a href="${ROOT}assets/anyaa-sachdev-resume.pdf">résumé</a>.`],
+  tools: ['What languages and tools do you know?', `C++ and Arduino, Python, JavaScript and SQL, plus ESP32, soldering and circuit work, and CAD in OpenSCAD and Onshape. i also use Claude Code, Cursor and Codex. <a href="${ROOT}skills.html">every skill and where i used it</a>`],
+  school: ['Where did you go to high school?', 'half hollow hills high school east in dix hills, new york. i graduated in june 2026 as an AP Scholar with Distinction, with 11 APs.'],
   fun: ['Why the star?', 'i love stars. the one next to my name is the only decoration i let myself keep.'],
   contact: ['How do I reach you?', 'email <a href="mailto:sachda2@rpi.edu">sachda2@rpi.edu</a>, or find me on <a href="https://www.linkedin.com/in/anyaasachdev/">LinkedIn</a> and <a href="https://github.com/anyaasachdev">GitHub</a>.'],
 };
@@ -52,12 +54,12 @@ const FOLLOW = {
   ham: ['signalscope', 'fun', 'study'], study: ['why', 'nasa', 'internship'], why: ['debate', 'poly', 'team'],
   newspaper: ['poly', 'why', 'fun'], poly: ['newspaper', 'debate', 'contact'], debate: ['why', 'poly', 'team'],
   odyssey: ['team', 'study', 'internship'], robotics: ['nasa', 'debate', 'internship'], next: ['synthhard', 'poly', 'internship'],
-  code: ['signalscope', 'synth', 'contact'], internship: ['team', 'nasa', 'contact'], fun: ['newspaper', 'ham', 'contact'], contact: ['internship', 'team', 'fun'],
+  code: ['signalscope', 'tools', 'contact'], tools: ['code', 'nasa', 'internship'], school: ['study', 'debate', 'robotics'], internship: ['team', 'nasa', 'contact'], fun: ['newspaper', 'ham', 'contact'], contact: ['internship', 'team', 'fun'],
 };
 const KEYS = [
   ['interlock', /interlock|leak|hatch|\bair\b|safe/], ['synthhard', /(hard|difficult|challeng|problem).*synth|pins/], ['newspaper', /newspaper|look like|design of|why.*(site|page)/],
   ['why', /why.*(engineer|debate)|both/], ['team', /bring|strength|why (should|would).*hire|hire you|good fit/], ['next', /working on|right now|next|current/],
-  ['code', /code|github|repo/], ['ham', /\bham\b|licen|w2sz|why radio/],
+  ['code', /code|github|repo/], ['tools', /language|tool|stack|tech|program|software|skill/], ['school', /high school|school|graduat|hometown|where.*from/], ['ham', /\bham\b|licen|w2sz|why radio/],
   ['nasa', /nasa|hunch|mars|trash|eject|airlock|houston/], ['synth', /synth|instrument|chord|esp32/], ['signalscope', /signal|pota|parks|map|radio/],
   ['odyssey', /odyssey|insurance|transformer|\bai\b/], ['internship', /intern|hiring|job|summer|available|looking|open to/], ['study', /study|major|degree|rpi|class|minor|gpa|grade/],
   ['poly', /poly|column|layout|composing|tabloid/], ['debate', /debate|\bld\b|lincoln|forum|nfa|champ/], ['robotics', /robot|robotics|frc|first|steminar|lead|captain|team/],
@@ -143,7 +145,7 @@ if (chat) {
     }
     line('q', q);
     const near = r.slice(0, 3).map((x) => x.k);
-    line('a', 'i didn’t write that one, but these are close. or email me at <a href="mailto:sachda2@rpi.edu">sachda2@rpi.edu</a> and i’ll answer it myself.', true);
+    line('a', 'i don’t have an answer written for that one yet. try one of these, or email me at <a href="mailto:sachda2@rpi.edu">sachda2@rpi.edu</a> and i’ll answer it myself.', true);
     chips(near.length ? near : FOLLOW.start);
   });
   let greeted = false;
